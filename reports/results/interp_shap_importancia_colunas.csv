@@ -1,0 +1,21 @@
+coluna,nome,atributo_original,media_abs_shap
+cat__ST_Slope_Up,ST_Slope = Up,ST_Slope,0.6461960138144319
+cat__ChestPainType_ASY,ChestPainType = ASY,ChestPainType,0.5854679379207315
+cat__ST_Slope_Flat,ST_Slope = Flat,ST_Slope,0.5165033283893434
+num__FastingBS,FastingBS,FastingBS,0.46371495346899144
+cat__Sex_F,Sex = F,Sex,0.24422809062487574
+cat__ExerciseAngina_N,ExerciseAngina = N,ExerciseAngina,0.230947045891061
+num__MaxHR,MaxHR,MaxHR,0.2268732934372895
+num__Oldpeak,Oldpeak,Oldpeak,0.2064560532643762
+cat__ChestPainType_NAP,ChestPainType = NAP,ChestPainType,0.20236817334090734
+cat__Sex_M,Sex = M,Sex,0.2019818147121703
+cat__ExerciseAngina_Y,ExerciseAngina = Y,ExerciseAngina,0.1696922175299115
+cat__ChestPainType_ATA,ChestPainType = ATA,ChestPainType,0.16414003922948772
+cat__RestingECG_Normal,RestingECG = Normal,RestingECG,0.05874484647651096
+num__Age,Age,Age,0.052632004149170374
+cat__RestingECG_ST,RestingECG = ST,RestingECG,0.03059123699039954
+cat__RestingECG_LVH,RestingECG = LVH,RestingECG,0.030345604150416993
+zero__Cholesterol,Cholesterol,Cholesterol,0.030094577168601085
+cat__ST_Slope_Down,ST_Slope = Down,ST_Slope,0.02151466328661513
+cat__ChestPainType_TA,ChestPainType = TA,ChestPainType,0.017917603554626852
+zero__RestingBP,RestingBP,RestingBP,0.01736697942159022

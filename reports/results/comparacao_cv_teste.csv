@@ -1,0 +1,6 @@
+fonte,limiar,acuracia,precisao,revocacao,f1,auc
+Validação aninhada (média ± dp),"0,5 (padrão)","0,847 ± 0,028","0,861 ± 0,047","0,867 ± 0,020","0,863 ± 0,020","0,921 ± 0,035"
+OOF desenvolvimento,"0,5 (padrão)","0,847","0,859","0,867","0,863","0,919"
+OOF desenvolvimento,ajustado,"0,853","0,842","0,904","0,872","0,919"
+Teste,"0,5 (padrão)","0,886","0,886","0,912","0,899","0,933"
+Teste,ajustado,"0,880","0,857","0,941","0,897","0,933"

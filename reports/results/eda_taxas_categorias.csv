@@ -1,0 +1,17 @@
+atributo,categoria,n,positivos,taxa_positivos
+Sex,F,155,44,0.2839
+Sex,M,579,362,0.6252
+ChestPainType,ASY,403,317,0.7866
+ChestPainType,ATA,136,19,0.1397
+ChestPainType,NAP,155,52,0.3355
+ChestPainType,TA,40,18,0.45
+RestingECG,LVH,146,84,0.5753
+RestingECG,Normal,447,229,0.5123
+RestingECG,ST,141,93,0.6596
+ExerciseAngina,N,434,152,0.3502
+ExerciseAngina,Y,300,254,0.8467
+ST_Slope,Down,47,39,0.8298
+ST_Slope,Flat,374,311,0.8316
+ST_Slope,Up,313,56,0.1789
+FastingBS,0,566,273,0.4823
+FastingBS,1,168,133,0.7917

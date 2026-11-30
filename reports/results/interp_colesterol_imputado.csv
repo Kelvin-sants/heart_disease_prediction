@@ -1,0 +1,10 @@
+item,valor
+mediana imputada (mg/dl),238.0
+média após imputação (mg/dl),245.0558583106267
+dp após imputação (mg/dl),54.21433784095364
+coeficiente (por 1 dp),0.046650373493855854
+valor padronizado do 238,-0.13014745898633254
+SHAP do colesterol imputado (log-odds),-0.006071427570988711
+SHAP mínimo entre valores reais (log-odds),-0.1377249242068594
+SHAP máximo entre valores reais (log-odds),0.30800390754072887
+pacientes do desenvolvimento em 238 (zeros + reais),132.0

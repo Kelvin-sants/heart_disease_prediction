@@ -1,0 +1,3 @@
+conjunto,FN,"FN_proba_acima_0,30","FN_proba_abaixo_0,15",FP,"FP_proba_abaixo_0,55","FP_proba_acima_0,80"
+OOF,39,18,10,69,12,26
+teste,6,0,5,16,6,3

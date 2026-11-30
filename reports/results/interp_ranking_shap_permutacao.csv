@@ -1,0 +1,12 @@
+atributo,rank_shap,rank_teste,rank_cv
+ST_Slope,1,1,1
+ChestPainType,2,2,2
+FastingBS,3,4,4
+Sex,4,3,3
+ExerciseAngina,5,6,5
+MaxHR,6,10,6
+Oldpeak,7,5,7
+RestingECG,8,9,11
+Age,9,8,8
+Cholesterol,10,7,10
+RestingBP,11,11,9
