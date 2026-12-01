@@ -34,14 +34,13 @@ def carregar_dados(caminho=CAMINHO_DADOS):
 def separar_desenvolvimento_teste(df):
     """Separa o conjunto de desenvolvimento (80%) e o de teste (20%).
 
-    É a mesma divisão da versão inicial
-    (``train_test_split(test_size=0.2, stratify=y, random_state=42)``):
-    o conjunto de teste continua exatamente o mesmo.
+    Usa ``train_test_split(test_size=0.2, stratify=y, random_state=42)`` para
+    garantir que todos os notebooks avaliem exatamente o mesmo conjunto de teste.
 
     - Estratificada pelo alvo: os dois conjuntos mantêm a proporção de positivos.
     - Semente fixa: chamadas repetidas devolvem sempre as mesmas linhas.
 
-    O teste deve ser usado uma única vez, no fim, com o modelo final.
+    O teste deve ser usado apenas na avaliação final de cada modelo.
 
     Retorna
     -------

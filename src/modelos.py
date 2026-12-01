@@ -1,4 +1,4 @@
-"""Os seis modelos comparados e suas grades de hiperparâmetros (seção 8 da metodologia).
+"""Modelos e grades de hiperparâmetros do projeto.
 
 Cada modelo é montado num Pipeline com duas etapas:
 
@@ -8,9 +8,8 @@ Cada modelo é montado num Pipeline com duas etapas:
 Por isso as chaves das grades começam com ``modelo__`` (é assim que o
 GridSearchCV chega a um parâmetro dentro do Pipeline).
 
-As grades são pequenas de propósito. Com 734 pacientes, uma grade grande
-aumenta a chance de a busca "decorar" os folds internos (sobreajuste da
-própria busca) e torna a estimativa menos estável.
+As grades são pequenas de propósito: com 734 pacientes no desenvolvimento,
+uma grade grande aumenta a chance de sobreajuste na própria busca.
 """
 
 from sklearn.dummy import DummyClassifier
@@ -55,7 +54,7 @@ def _classificadores():
     }
 
 
-# Grades de hiperparâmetros (valores justificados em docs/resultados.md).
+# Grades de hiperparâmetros usadas no GridSearchCV.
 GRADES = {
     "Dummy": {},  # nada a buscar: uma única "combinação"
     "LogisticRegression": {
@@ -75,7 +74,6 @@ GRADES = {
         "modelo__class_weight": [None, "balanced"],
     },
     "RandomForest": {
-        # inclui a configuração da versão inicial (100 árvores, profundidade 5)
         "modelo__n_estimators": [100, 300],
         "modelo__max_depth": [5, 10, None],
         "modelo__min_samples_leaf": [1, 5],
@@ -99,8 +97,8 @@ def construir_pipeline(nome, indicador_colesterol=False):
     nome : str
         Um dos nomes de ``NOMES_MODELOS``.
     indicador_colesterol : bool
-        False = variante (a), a do modelo final; True = variante (b), com a
-        coluna indicadora de colesterol ausente (experimento da seção 7.1).
+        False (padrão): zero -> mediana sem coluna indicadora; True: inclui
+        coluna indicadora de valor ausente.
     """
     return Pipeline([
         ("prep", construir_preprocessador(indicador_colesterol=indicador_colesterol)),

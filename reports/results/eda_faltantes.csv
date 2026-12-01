@@ -1,6 +1,0 @@
-coluna,n_nan,n_zeros,pct_zeros,zero_impossivel,taxa_positivos_entre_zeros
-Age,0,0,0.0,True,
-RestingBP,0,0,0.0,True,
-Cholesterol,0,129,0.1757,True,0.8992
-MaxHR,0,0,0.0,True,
-Oldpeak,0,304,0.4142,False,0.3454

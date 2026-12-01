@@ -1,4 +1,4 @@
-"""Métricas, validação cruzada aninhada e figuras reutilizáveis (seções 5.2 e 9).
+"""Métricas, validação cruzada aninhada e ajuste de limiar.
 
 Validação cruzada aninhada (nested CV), em duas camadas:
 
@@ -75,7 +75,7 @@ def calcular_metricas(y_true, y_pred, y_score):
 
 
 def curva_limiar(y_true, y_score):
-    """Precisão e revocação para cada limiar possível (seção 9.3 da metodologia).
+    """Precisão e revocação para cada limiar possível.
 
     Usa ``precision_recall_curve``: para cada limiar t, o paciente é
     classificado como positivo quando ``y_score >= t`` (a mesma regra do
@@ -168,7 +168,7 @@ def resumir(folds, por="modelo", metricas=METRICAS):
 
 
 def formatar_media_dp(media, dp, casas=3):
-    """0.91234, 0.0213 -> '0,912 ± 0,021' (vírgula decimal, como no artigo)."""
+    """0.91234, 0.0213 -> '0,912 ± 0,021' (formato com vírgula decimal)."""
     return f"{media:.{casas}f} ± {dp:.{casas}f}".replace(".", ",")
 
 
@@ -202,7 +202,7 @@ def boxplot_por_modelo(ax, folds, metrica, ordem, cor="#9c9c9c", cor_pontos="#3b
     # primeiro modelo da lista em cima (com sharey, o eixo pode já estar invertido)
     if not ax.yaxis_inverted():
         ax.invert_yaxis()
-    # vírgula decimal nos rótulos do eixo, como no artigo
+    # vírgula decimal nos rótulos do eixo
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
     ax.set_xlabel(ROTULOS_METRICAS.get(metrica, metrica))
     ax.grid(axis="y", visible=False)

@@ -26,7 +26,7 @@ CAMINHO_METADADOS = DIR_MODELOS / "metadata.json"
 # Mesma semente em divisões, folds e modelos.
 SEED = 42
 
-# Fração do conjunto de teste (igual à versão inicial: 20%).
+# Fração do conjunto de teste (20%).
 TEST_SIZE = 0.2
 
 # --- Colunas ----------------------------------------------------------------
@@ -47,10 +47,10 @@ ATRIBUTOS = [
     "ST_Slope",
 ]
 
-# Grupos usados pelo pré-processamento (mesmos da versão inicial).
+# Grupos usados pelo pré-processamento.
 # Zero nessas colunas é fisiologicamente impossível -> tratado como faltante.
 COLUNAS_ZERO_FALTANTE = ["Cholesterol", "RestingBP"]
-# Numéricas sem zeros impossíveis (FastingBS é binária, mas segue o tratamento original).
+# Numéricas sem zeros impossíveis (FastingBS é binária 0/1).
 COLUNAS_NUMERICAS = ["Age", "FastingBS", "MaxHR", "Oldpeak"]
 # Categóricas sem ordem natural -> one-hot.
 COLUNAS_CATEGORICAS = ["Sex", "ChestPainType", "RestingECG", "ExerciseAngina", "ST_Slope"]

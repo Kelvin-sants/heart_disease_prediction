@@ -1,7 +1,0 @@
-atributo,corr_alvo_zeros_como_valor,corr_alvo_zeros_como_faltante
-Age,0.2447,0.2447
-RestingBP,0.1021,0.1021
-Cholesterol,-0.2414,0.0813
-FastingBS,0.2614,0.2614
-MaxHR,-0.4072,-0.4072
-Oldpeak,0.3766,0.3766
