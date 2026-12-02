@@ -1,9 +1,13 @@
+import json
 import unittest
+from pathlib import Path
+
+import joblib
 
 from fastapi.testclient import TestClient
 
 from app.api.domain.patient import PatientData
-from app.api.main import create_app
+from app.api.main import app, create_app
 from app.api.services.service import PredictionService
 
 
@@ -21,6 +25,20 @@ PATIENT = {
     "ST_Slope": "Up",
 }
 
+MODEL_PATIENT = {
+    "Age": 58,
+    "Sex": "M",
+    "ChestPainType": "ASY",
+    "RestingBP": 140,
+    "Cholesterol": 0,
+    "FastingBS": 1,
+    "RestingECG": "Normal",
+    "MaxHR": 120,
+    "ExerciseAngina": "Y",
+    "Oldpeak": 1.5,
+    "ST_Slope": "Flat",
+}
+
 
 class FakePredictionPort:
     def __init__(self, result: int):
@@ -33,6 +51,12 @@ class FakePredictionPort:
 
 
 class ApiTest(unittest.TestCase):
+    def test_predict_uses_trained_model_with_zero_cholesterol(self):
+        response = TestClient(app).post("/predict", json=MODEL_PATIENT)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"HeartDisease": 1})
+
     def test_health(self):
         response = TestClient(create_app()).get("/health")
         self.assertEqual(response.status_code, 200)
@@ -53,8 +77,16 @@ class ApiTest(unittest.TestCase):
     def test_predict_schema_matches_dataset_features(self):
         schema = create_app().openapi()
         request_schema = schema["components"]["schemas"]["PatientFeatures"]
-        self.assertEqual(set(request_schema["required"]), set(PATIENT))
-        self.assertEqual(set(request_schema["properties"]), set(PATIENT))
+        project_root = Path(__file__).resolve().parents[3]
+        metadata = json.loads((project_root / "models" / "metadata.json").read_text(encoding="utf-8"))
+        model = joblib.load(project_root / "models" / "heart_pipeline.joblib")
+        model_fields = list(model.feature_names_in_)
+
+        self.assertEqual(model_fields, metadata["entrada"]["colunas"])
+        self.assertEqual(list(request_schema["properties"]), model_fields)
+        self.assertEqual(request_schema["required"], model_fields)
+        for name, values in metadata["entrada"]["categoricas"].items():
+            self.assertEqual(set(request_schema["properties"][name]["enum"]), set(values))
 
     def test_predict_rejects_invalid_patient_data(self):
         client = TestClient(create_app(FakePredictionPort(result=0)))

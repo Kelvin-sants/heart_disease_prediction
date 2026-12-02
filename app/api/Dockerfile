@@ -1,11 +1,12 @@
-FROM python:3.13-slim
+FROM python:3.14-slim
 
 WORKDIR /workspace
 
-COPY requirements.txt .
+COPY app/api/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . ./app/api
+COPY app/api ./app/api
+COPY models/heart_pipeline.joblib ./models/heart_pipeline.joblib
 
 EXPOSE 8000
 

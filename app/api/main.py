@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 
+from app.api.adapters.joblib_prediction import JoblibPredictionAdapter
 from app.api.http.routes import router
 from app.api.ports.prediction import PredictionPort
 from app.api.services.service import PredictionService
@@ -14,4 +17,5 @@ def create_app(prediction_port: PredictionPort | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "heart_pipeline.joblib"
+app = create_app(JoblibPredictionAdapter(MODEL_PATH))

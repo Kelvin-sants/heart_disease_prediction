@@ -1,0 +1,9 @@
+.git/
+.venv/
+notebooks/
+docs/
+src/
+app/web/
+app/api/tests/
+**/__pycache__/
+**/*.py[cod]
