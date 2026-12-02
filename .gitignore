@@ -1,2 +1,7 @@
 __pycache__/
 *.py[cod]
+.venv/
+.ipynb_checkpoints/
+# Instruções e arquivos de trabalho de agentes (Claude Code) — não versionar
+CLAUDE.md
+.claude/

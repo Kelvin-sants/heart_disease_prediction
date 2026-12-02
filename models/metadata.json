@@ -1,0 +1,170 @@
+{
+  "descricao": "Triagem de risco de doença cardíaca (HeartDisease 0/1). Apoio à triagem: não substitui avaliação médica.",
+  "data_treino": "2026-12-01",
+  "versoes": {
+    "python": "3.14.4",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  },
+  "modelo": {
+    "tipo": "FixedThresholdClassifier(Pipeline(ColumnTransformer -> LogisticRegression))",
+    "classificador": "LogisticRegression",
+    "hiperparametros": {
+      "C": 1,
+      "class_weight": null
+    },
+    "variante_colesterol": "a (zero -> mediana do treino, sem indicador)",
+    "n_treino": 734,
+    "random_state": 42
+  },
+  "limiar": {
+    "valor": 0.417227382467295,
+    "regra": "maior precisão entre os limiares com revocação OOF >= 0,90",
+    "aplicacao": "predict = 1 quando predict_proba[:, 1] >= limiar",
+    "revocacao_minima": 0.9,
+    "oof_revocacao": 0.9039,
+    "oof_precisao": 0.8417
+  },
+  "entrada": {
+    "colunas": [
+      "Age",
+      "Sex",
+      "ChestPainType",
+      "RestingBP",
+      "Cholesterol",
+      "FastingBS",
+      "RestingECG",
+      "MaxHR",
+      "ExerciseAngina",
+      "Oldpeak",
+      "ST_Slope"
+    ],
+    "numericas": {
+      "Cholesterol": {
+        "min": 85.0,
+        "max": 603.0,
+        "mediana": 238.0
+      },
+      "RestingBP": {
+        "min": 92.0,
+        "max": 200.0,
+        "mediana": 130.0
+      },
+      "Age": {
+        "min": 29.0,
+        "max": 77.0,
+        "mediana": 55.0
+      },
+      "FastingBS": {
+        "min": 0.0,
+        "max": 1.0,
+        "mediana": 0.0
+      },
+      "MaxHR": {
+        "min": 60.0,
+        "max": 202.0,
+        "mediana": 138.0
+      },
+      "Oldpeak": {
+        "min": -2.6,
+        "max": 5.6,
+        "mediana": 0.5
+      }
+    },
+    "categoricas": {
+      "Sex": [
+        "F",
+        "M"
+      ],
+      "ChestPainType": [
+        "ASY",
+        "ATA",
+        "NAP",
+        "TA"
+      ],
+      "RestingECG": [
+        "LVH",
+        "Normal",
+        "ST"
+      ],
+      "ExerciseAngina": [
+        "N",
+        "Y"
+      ],
+      "ST_Slope": [
+        "Down",
+        "Flat",
+        "Up"
+      ]
+    },
+    "zero_como_faltante": [
+      "Cholesterol",
+      "RestingBP"
+    ],
+    "observacao": "Cholesterol = 0 e RestingBP = 0 são tratados como faltantes e substituídos pela mediana do treino. Faixas = mínimo e máximo observados no desenvolvimento (sem os zeros)."
+  },
+  "saida": {
+    "alvo": "HeartDisease",
+    "classes": {
+      "0": "sem doença",
+      "1": "com doença"
+    }
+  },
+  "metricas": {
+    "nested_cv_auc": {
+      "media": 0.9207,
+      "dp": 0.0354
+    },
+    "oof": {
+      "0,5 (padrão)": {
+        "acuracia": 0.8474,
+        "precisao": 0.8585,
+        "revocacao": 0.867,
+        "f1": 0.8627,
+        "auc": 0.9185,
+        "vn": 270.0,
+        "fp": 58.0,
+        "fn": 54.0,
+        "vp": 352.0
+      },
+      "ajustado": {
+        "acuracia": 0.8529,
+        "precisao": 0.8417,
+        "revocacao": 0.9039,
+        "f1": 0.8717,
+        "auc": 0.9185,
+        "vn": 259.0,
+        "fp": 69.0,
+        "fn": 39.0,
+        "vp": 367.0
+      }
+    },
+    "teste": {
+      "0,5 (padrão)": {
+        "acuracia": 0.8859,
+        "precisao": 0.8857,
+        "revocacao": 0.9118,
+        "f1": 0.8986,
+        "auc": 0.9329,
+        "vn": 70.0,
+        "fp": 12.0,
+        "fn": 9.0,
+        "vp": 93.0
+      },
+      "ajustado": {
+        "acuracia": 0.8804,
+        "precisao": 0.8571,
+        "revocacao": 0.9412,
+        "f1": 0.8972,
+        "auc": 0.9329,
+        "vn": 66.0,
+        "fp": 16.0,
+        "fn": 6.0,
+        "vp": 96.0
+      }
+    },
+    "n_teste": 184
+  }
+}
