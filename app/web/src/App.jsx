@@ -1,48 +1,38 @@
-import { useEffect, useState } from 'react'
+import PatientForm from './components/PatientForm.jsx'
+import { Hero, PredictionFeedback, SideColumn, SiteFooter, SiteHeader } from './components/PageSections.jsx'
+import useApiStatus from './hooks/useApiStatus.js'
+import usePrediction from './hooks/usePrediction.js'
 
 export default function App() {
-  const [status, setStatus] = useState('checking')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 5000)
-    let cancelled = false
-
-    async function checkApi() {
-      try {
-        const response = await fetch('/api/health', { signal: controller.signal })
-        if (!response.ok || (await response.json()).status !== 'ok') {
-          throw new Error('API indisponível')
-        }
-        if (!cancelled) setStatus('connected')
-      } catch {
-        if (!cancelled) setStatus('disconnected')
-      } finally {
-        clearTimeout(timeout)
-      }
-    }
-
-    checkApi()
-
-    return () => {
-      cancelled = true
-      clearTimeout(timeout)
-      controller.abort()
-    }
-  }, [])
-
-  const messages = {
-    checking: 'Verificando conexão com a API...',
-    connected: 'API conectada com sucesso.',
-    disconnected: 'Não foi possível conectar à API.',
-  }
+  const apiStatus = useApiStatus()
+  const { form, requestStatus, result, error, feedbackRef, handleChange, handleSubmit } = usePrediction()
 
   return (
-    <main>
-      <h1>Predição de risco cardíaco</h1>
-      <p className={`status status--${status}`} role="status" aria-live="polite">
-        {messages[status]}
-      </p>
-    </main>
+    <div className="site-shell">
+      <SiteHeader apiStatus={apiStatus} />
+
+      <main>
+        <Hero />
+
+        <div className="content-layout">
+          <PatientForm
+            form={form}
+            onChange={handleChange}
+            onSubmit={handleSubmit}
+            requestStatus={requestStatus}
+          />
+          <SideColumn />
+        </div>
+
+        <PredictionFeedback
+          requestStatus={requestStatus}
+          result={result}
+          error={error}
+          feedbackRef={feedbackRef}
+        />
+      </main>
+
+      <SiteFooter />
+    </div>
   )
 }
