@@ -1,8 +1,78 @@
 % =============================================================================
 % 6. A aplicação (extensão sugerida pela disciplina: 1 página)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
+%    Fonte: app/ na main (commit c1eb2e7), docker-compose.yml e README.md.
+%    Figura 7: captura da aplicação da main rodando localmente (API em
+%    Python 3.14 + scikit-learn 1.9.1; interface com Vite), paciente do
+%    README (58 anos, colesterol 0). Probabilidade 98,5%, igual ao notebook 01.
 % =============================================================================
 \section{A aplicação}
 \label{sec:aplicacao}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: diagrama da arquitetura, tecnologias, uso do pipeline salvo, validação das entradas e capturas de tela.}
+Esta seção descreve a aplicação web que disponibiliza o modelo final. A
+Figura~\ref{fig:arquitetura} apresenta a sua arquitetura, composta por dois
+serviços executados pelo Docker Compose. A interface, desenvolvida em React
+com Vite e servida pelo nginx, encaminha as requisições com prefixo
+\texttt{/api} para a API, desenvolvida em FastAPI. A API é organizada em
+camadas: as rotas HTTP validam a requisição, o serviço confere a resposta e um
+adaptador carrega o arquivo do \textit{pipeline} salvo na etapa 5 e o executa.
+Desta forma, a aplicação aplica exatamente o mesmo pré-processamento e o mesmo
+limiar do treino, sem reimplementá-los.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=0.35cm and 0.5cm,
+  caixa/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+                minimum height=0.9cm},
+  seta/.style={-{Stealth[length=2mm]}, semithick}]
+\node[caixa, text width=1.7cm] (u) {Usuário\\(navegador)};
+\node[caixa, text width=2.6cm, right=0.6cm of u] (w) {Interface web\\React + Vite\\(nginx)};
+\node[caixa, text width=1.9cm, right=1.2cm of w] (r) {Rotas HTTP\\{\scriptsize\texttt{POST /predict}}};
+\node[caixa, text width=1.4cm, right=of r] (s) {Serviço};
+\node[caixa, text width=2.2cm, right=of s] (a) {Adaptador\\\texttt{joblib}};
+\node[caixa, text width=4.4cm, below=0.55cm of a, xshift=-1.2cm, fill=gray!15]
+  (m) {{\scriptsize\texttt{heart\_pipeline.joblib}}\\pré-processamento +\\regressão logística + limiar};
+\draw[seta] (u) -- (w);
+\draw[seta] (w) -- node[above, font=\scriptsize] {JSON} (r);
+\draw[seta] (r) -- (s);
+\draw[seta] (s) -- (a);
+\draw[seta] (a.south) -- (a.south |- m.north);
+\node[draw, dashed, rounded corners=3pt, inner sep=4pt, fit=(r)(s)(a),
+  label={[font=\scriptsize]above:API FastAPI}] {};
+\node[draw, dotted, rounded corners=3pt, inner sep=9pt, fit=(w)(r)(s)(a)(m),
+  label={[font=\scriptsize]below left:Docker Compose}] {};
+\end{tikzpicture}
+\caption{Arquitetura da aplicação. A interface envia os 11 atributos à API,
+que executa o \textit{pipeline} salvo e devolve a classe, a probabilidade e o
+limiar.}
+\label{fig:arquitetura}
+\end{figure}
+
+O usuário preenche os 11 atributos em um formulário dividido em três grupos
+(informações básicas, medidas clínicas e sintomas e esforço), com listas de
+opções para os atributos categóricos. A validação ocorre em duas camadas: a
+interface exige o preenchimento de todos os campos e valores numéricos, e a
+API recusa tipos inválidos, categorias inexistentes, idade e frequência
+máxima não positivas, pressão e colesterol negativos e campos não previstos,
+caso em que a interface exibe uma mensagem pedindo a revisão dos dados. Os
+zeros de colesterol e de pressão são aceitos e tratados pelo próprio
+\textit{pipeline}. A resposta contém a classe prevista, a probabilidade
+estimada de doença e o limiar aplicado, de 0,417, e a interface apresenta a
+probabilidade em percentual, ao lado do aviso de que o resultado é apoio à
+triagem e não substitui a avaliação médica. A interface também indica se a
+API está disponível. A Figura~\ref{fig:tela} apresenta a aplicação em uso.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.75\textwidth]{aplicacao_tela}
+\caption{Interface da aplicação após a predição de um paciente de 58 anos com
+dor assintomática, angina no exercício e inclinação ST plana: classe
+positiva, com probabilidade estimada de 98,5\% e limiar de 41,7\%.}
+\label{fig:tela}
+\end{figure}
+
+A API possui sete testes automatizados, que verificam a rota de saúde, a
+predição com o modelo real, a correspondência entre os campos da API e os do
+modelo e a recusa de entradas inválidas, e a interface possui testes da
+conversão dos dados do formulário. As instruções de instalação e execução,
+com e sem Docker, estão no README do repositório.

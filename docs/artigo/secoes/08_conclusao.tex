@@ -1,8 +1,26 @@
 % =============================================================================
 % 8. Conclusão e trabalhos futuros (extensão sugerida pela disciplina: 0,5 página)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
 % =============================================================================
 \section{Conclusão e trabalhos futuros}
 \label{sec:conclusao}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: resposta ao objetivo ("Este trabalho avaliou...") e próximos passos ("Como trabalhos futuros, pretende-se...").}
+Este trabalho avaliou três abordagens de aprendizado de máquina para estimar
+a probabilidade de doença cardíaca a partir de 11 atributos clínicos de
+rotina, com validação cruzada aninhada e um conjunto de teste que não
+participou de nenhuma escolha. Os modelos ficaram próximos entre si, com AUC
+média de 0,921 a 0,932, e a regressão logística foi escolhida pela
+simplicidade e pela interpretabilidade dos coeficientes. Com o limiar
+ajustado para priorizar a sensibilidade, o modelo final obteve, no teste,
+revocação de 0,941, precisão de 0,857 e AUC de 0,933. A interpretação mostrou
+que a decisão se apoia sobretudo na inclinação do segmento ST e no tipo de
+dor torácica, atributos também destacados pelo Random Forest, e que os
+falsos negativos correspondem a doentes com perfil de paciente saudável. O
+modelo foi integrado a uma aplicação web que carrega o \textit{pipeline}
+salvo e informa a classe, a probabilidade estimada e o limiar aplicado.
+
+Como trabalhos futuros, pretende-se avaliar o desempenho separadamente por
+sexo e por grupo de colesterol registrado; avaliar e, se necessário,
+recalibrar as probabilidades exibidas ao usuário \cite{vancalster:19};
+apresentar na aplicação os atributos que mais influenciaram cada predição e
+restringir as entradas às faixas observadas no treino; e validar o modelo em
+outras populações, inclusive a brasileira.

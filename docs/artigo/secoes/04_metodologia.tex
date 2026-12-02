@@ -1,8 +1,177 @@
 % =============================================================================
 % 4. Metodologia (extensão sugerida pela disciplina: 2 páginas)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
+%    Fonte: notebooks da main (01_regressao_logistica, 02_random_forest,
+%    03_svm) e src/. Números da EDA: só o conjunto de desenvolvimento (734).
+%      Fig. 2 -> 01_regressao_logistica, célula 4
+%      Fig. 3 -> 01_regressao_logistica, célula 8
+%      outliers e medianas -> 01_regressao_logistica, célula 6
+%      grades (Tab. 2) -> src/modelos.py (GRADES)
 % =============================================================================
 \section{Metodologia}
 \label{sec:metodologia}
 
-\pendente{Seção a ser escrita. Esta seção descreve os materiais e o método utilizados no trabalho. Conteúdo previsto: etapas do método (com figura), dados e licença, análise exploratória (ao menos duas figuras), pré-processamento, modelos e grades de hiperparâmetros, protocolo experimental (divisão, validação cruzada, semente fixa) e link do repositório.}
+Esta seção descreve os dados e o método utilizados no trabalho. O método é
+organizado em sete etapas (Figura~\ref{fig:etapas}): (1) divisão dos dados em
+conjuntos de desenvolvimento e de teste; (2) análise exploratória; (3)
+pré-processamento; (4) comparação de modelos por validação cruzada aninhada;
+(5) definição do modelo final e do limiar de decisão; (6) avaliação no
+conjunto de teste; e (7) interpretação e análise de erros. As etapas são
+implementadas em Python 3.14 com o scikit-learn 1.9.1 \cite{pedregosa:11}, em
+três \textit{notebooks}, um por modelo, que compartilham os módulos de
+divisão, pré-processamento e avaliação, com a semente aleatória fixada em 42
+e as versões das bibliotecas registradas no repositório.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.55cm,
+  etapa/.style={draw, rounded corners=2pt, align=center, text width=3.0cm,
+                minimum height=1.0cm, font=\footnotesize},
+  teste/.style={etapa, dashed, fill=gray!15},
+  seta/.style={-{Stealth[length=2mm]}, semithick}]
+\node[etapa] (e1) {1. Divisão estratificada\\(734 / 184)};
+\node[etapa, right=of e1] (e2) {2. Análise\\exploratória};
+\node[etapa, right=of e2] (e3) {3. Pré-processamento\\no \textit{pipeline}};
+\node[etapa, right=of e3] (e4) {4. Comparação de modelos\\(CV aninhada 5$\times$5)};
+\node[etapa, below=of e4] (e5) {5. Modelo final e\\limiar (predições OOF)};
+\node[etapa, below=of e3] (e6) {6. Avaliação\\no teste};
+\node[etapa, below=of e2] (e7) {7. Interpretação e\\análise de erros};
+\node[teste, below=of e6] (t) {Conjunto de teste\\(184 pacientes)};
+\draw[seta] (e1) -- (e2);
+\draw[seta] (e2) -- (e3);
+\draw[seta] (e3) -- (e4);
+\draw[seta] (e4) -- (e5);
+\draw[seta] (e5) -- (e6);
+\draw[seta] (e6) -- (e7);
+\draw[seta] (t) -- (e6);
+\draw[seta, dashed] (e1.south) |- (t.west);
+\end{tikzpicture}
+\caption{Etapas do método. As etapas 2 a 5 usam apenas os 734 pacientes do
+conjunto de desenvolvimento; o conjunto de teste não participa de nenhuma
+escolha e é usado somente na etapa 6.}
+\label{fig:etapas}
+\end{figure}
+
+\subsection{Dados e análise exploratória}
+\label{sec:dados}
+
+Utiliza-se o \textit{Heart Failure Prediction Dataset} \cite{fedesoriano:21},
+distribuído no Kaggle sob a licença \textit{Open Database License} (ODbL 1.0),
+com o conteúdo pertencente às bases de origem \cite{janosi:89}. O conjunto
+combina, sem duplicatas, cinco coleções do repositório UCI (Cleveland,
+Hungria, Suíça, Long Beach VA e Statlog) e totaliza 918 pacientes, sem dados
+de identificação pessoal. Cada paciente é descrito por 11 atributos: idade,
+sexo, tipo de dor torácica, pressão arterial em repouso, colesterol sérico,
+glicemia de jejum acima de 120~mg/dl, eletrocardiograma em repouso,
+frequência cardíaca máxima, angina induzida por exercício, depressão do
+segmento ST (\textit{Oldpeak}) e inclinação do segmento ST
+(\textit{ST\_Slope}). O alvo indica presença de doença cardíaca em 508
+pacientes, 55,3\% do total, e ausência em 410.
+
+Na etapa 1, separam-se 184 pacientes, 20\% do total, como conjunto de teste,
+por divisão estratificada pelo alvo; os 734 restantes formam o conjunto de
+desenvolvimento. A análise exploratória, na etapa 2, usa apenas o
+desenvolvimento, para que nenhuma decisão de pré-processamento dependa do
+teste. A Figura~\ref{fig:eda_zeros} apresenta a distribuição das classes e a
+quantidade de zeros nas variáveis contínuas. Analisando a
+Figura~\ref{fig:eda_zeros}, percebe-se que as classes apresentam
+desbalanceamento leve, com 55,3\% de positivos, e que, embora não haja
+valores nulos explícitos, 129 pacientes, 17,6\% do desenvolvimento, têm
+colesterol igual a zero, valor fisiologicamente impossível e, portanto,
+tratado como ausente. Os 304 zeros do \textit{Oldpeak}, ao contrário, são
+medidas válidas, que indicam ausência de depressão do segmento ST. Pelo
+critério de 1,5 vez o intervalo interquartil, há valores extremos em 20
+pacientes na pressão arterial, 20 no colesterol, 13 no \textit{Oldpeak} e 2 na
+frequência máxima, todos possíveis em pacientes cardíacos e, por isso,
+mantidos.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.9\textwidth]{eda_classes_zeros}
+\caption{Distribuição das classes (esquerda) e quantidade de valores iguais a
+zero nas variáveis contínuas (direita), no conjunto de desenvolvimento.}
+\label{fig:eda_zeros}
+\end{figure}
+
+A Figura~\ref{fig:eda_correlacao} apresenta as correlações entre os atributos
+numéricos e a taxa de doença por categoria. Analisando a
+Figura~\ref{fig:eda_correlacao}, percebe-se que a frequência cardíaca máxima
+e o \textit{Oldpeak}, com correlações de $-0{,}41$ e $+0{,}38$, são os
+atributos numéricos mais associados à doença, enquanto o colesterol, com os
+zeros tratados como ausentes, quase não se correlaciona com ela, com
+coeficiente de $+0{,}08$. Entre os atributos categóricos, concentram os positivos a
+inclinação ST plana ou descendente, com 83\% de doentes, a angina no
+exercício, com 85\%, e a dor assintomática, com 79\%. Além disso, as mulheres
+são 21\% do desenvolvimento, e a taxa de doença entre elas, de 28\%, é menos
+da metade da observada nos homens, de 63\%.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{eda_correlacao_categorias}
+\caption{Correlação de Pearson entre os atributos numéricos e o alvo, com os
+zeros de colesterol tratados como ausentes (esquerda), e taxa de doença por
+categoria (direita), no conjunto de desenvolvimento. A linha pontilhada indica
+a taxa geral.}
+\label{fig:eda_correlacao}
+\end{figure}
+
+\subsection{Pré-processamento}
+\label{sec:preprocessamento}
+
+Na etapa 3, o pré-processamento é encapsulado em um \textit{pipeline} junto
+com o classificador e é reajustado em cada partição de treino, o que evita o
+vazamento de dados \cite{kaufman:12}. Os zeros de colesterol e de pressão
+arterial são substituídos pela mediana do treino, os atributos numéricos são
+padronizados e os categóricos são codificados por \textit{one-hot}, o que
+resulta em 20 colunas. Nenhuma linha é removida, e não se aplica
+reamostragem, dado o desbalanceamento leve; em vez disso, a ponderação das
+classes entra como hiperparâmetro.
+
+\subsection{Modelos e protocolo experimental}
+\label{sec:protocolo}
+
+São comparadas três abordagens de famílias distintas: a regressão logística,
+como \textit{baseline} linear; a SVM com núcleo RBF; e o Random Forest. A
+Tabela~\ref{tab:grades} apresenta as grades de hiperparâmetros, mantidas
+pequenas para reduzir o risco de sobreajuste da própria busca.
+
+\begin{table}[!htb]
+\centering
+\caption{Grades de hiperparâmetros da busca. ``Ponderação'' indica a busca com
+e sem ponderação das classes.}
+\label{tab:grades}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.6cm}r@{}}
+\toprule
+\textbf{Modelo} & \textbf{Hiperparâmetros e valores} & \textbf{Comb.} \\
+\midrule
+Regressão logística & $C \in \{0{,}01;\ 0{,}1;\ 1;\ 10\}$; ponderação & 8 \\
+SVM (RBF) & $C \in \{0{,}1;\ 1;\ 10\}$; $\gamma \in \{\textit{scale};\ 0{,}01;\ 0{,}1\}$; ponderação & 18 \\
+Random Forest & árvores $\in \{100, 300\}$; profundidade $\in \{5, 10, \text{livre}\}$; folha mínima $\in \{1, 5\}$; ponderação & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na etapa 4, a comparação usa validação cruzada aninhada 5$\times$5 no
+desenvolvimento \cite{varma:06}: o laço externo, com cinco partições
+estratificadas, estima o desempenho, e o laço interno, uma busca em grade com
+outras cinco partições, escolhe os hiperparâmetros pela AUC-ROC. Os três
+modelos usam as mesmas partições, e as métricas são resumidas por média e
+desvio-padrão. Quando a diferença entre as AUC médias é menor que a variação
+entre partições, prefere-se o modelo mais simples e interpretável, em linha
+com a regra de um erro-padrão \cite{hastie:09}.
+
+Na etapa 5, o modelo escolhido passa por nova busca em grade em todo o
+desenvolvimento. Com os hiperparâmetros fixados, obtêm-se probabilidades fora
+da partição (\textit{out-of-fold}, OOF), em que cada paciente é avaliado por um
+modelo que não o viu no treino. O limiar de decisão é o de maior precisão
+entre os que garantem revocação OOF de ao menos 0,90, meta que traduz a
+prioridade da triagem. O modelo final é treinado nos 734 pacientes, e o
+\textit{pipeline}, com o pré-processamento, o classificador e o limiar, é
+salvo em um único arquivo para uso pela aplicação.
+
+Na etapa 6, cada modelo, com hiperparâmetros já definidos, é avaliado no
+conjunto de teste; na regressão logística, reportam-se o limiar padrão e o
+ajustado. Por fim, na etapa 7, analisam-se os coeficientes da regressão
+logística e a importância dos atributos no Random Forest, além das
+probabilidades atribuídas aos falsos negativos e falsos positivos do teste.

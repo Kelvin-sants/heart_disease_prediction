@@ -27,13 +27,15 @@ AUC de 0,97 com Random Forest em uma divisão de 80\% e 20\%, e
 \citeonline{qumsiyeh:26}, que imputaram os zeros de colesterol pela mediana
 dentro da validação cruzada, obtiveram AUC de 0,946 com k-NN e explicaram as
 predições com valores SHAP. No Brasil, \citeonline{correia:21} não encontraram
-diferença entre um algoritmo de AM e a regressão logística (AUC de 0,81 e
-0,82) em 962 pacientes com dor torácica aguda.
+diferença entre um algoritmo de AM e a regressão logística, com AUC de 0,81 e
+0,82, em 962 pacientes com dor torácica aguda.
 
 Em síntese, a literatura concentra-se em uma métrica agregada, obtida sob
 protocolos distintos, de modo que os valores da Tabela~\ref{tab:relacionados}
-não são diretamente comparáveis. \pendente{Diferença deste trabalho em relação
-aos anteriores: completar com o que o grupo fizer.}
+não são diretamente comparáveis. Diferentemente desses trabalhos, este estudo
+reporta média e desvio-padrão em validação cruzada aninhada, escolhe o limiar
+de decisão sem acesso ao conjunto de teste e integra o modelo a uma aplicação
+web.
 
 \begin{table}[!htb]
 \centering
@@ -52,8 +54,8 @@ sob protocolos distintos.}
 \citeonline{chulde:25}   & 918 pacientes (Kaggle)      & Random Forest        & AUC 0,97 \\
 \citeonline{qumsiyeh:26} & 918 pacientes (Kaggle)      & k-NN                 & AUC 0,946 \\
 \citeonline{correia:21}  & 962 pacientes (Salvador)    & AM e RL              & AUC 0,81 e 0,82 \\
-% TODO (equipe): acrescentar, após um \midrule, a linha "Este trabalho" com o
-% melhor modelo e o resultado no teste.
+\midrule
+Este trabalho            & 918 pacientes (Kaggle)      & Regressão logística  & AUC 0,933 \\
 \bottomrule
 \end{tabular}
 \end{table}

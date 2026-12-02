@@ -1,10 +1,8 @@
 % =============================================================================
 % 2. Fundamentação teórica (extensão sugerida: 1 a 1,5 página)
-%    Algoritmos utilizados e métricas, com referências.
-%    Validação cruzada e vazamento de dados ficam para a Metodologia.
-%    TODO (equipe): quando os experimentos terminarem, manter aqui só os
-%    algoritmos, métricas (ex.: Brier) e técnicas de interpretação (ex.: SHAP)
-%    que o grupo de fato usou; retirar os demais e as referências deles.
+%    Só os algoritmos, métricas e técnicas de interpretação usados nos
+%    notebooks da main (01_regressao_logistica, 02_random_forest, 03_svm).
+%    Validação cruzada aninhada e vazamento de dados ficam para a Metodologia.
 % =============================================================================
 \section{Fundamentação teórica}
 \label{sec:fundamentacao}
@@ -16,33 +14,25 @@ atributos $\mathbf{x}$ apresentar doença cardíaca; a classe é atribuída
 comparando-se essa probabilidade a um limiar de decisão $t$, que não precisa
 ser 0,5 \cite{hastie:09}.
 
-O classificador de classe majoritária, que atribui a todos a classe mais
-frequente no treino, serve como referência mínima. A regressão logística
-modela o logaritmo da razão de chances como combinação linear dos atributos,
-e o k-NN estima a probabilidade pela proporção de positivos entre os $k$
-vizinhos mais próximos \cite{hastie:09}. A máquina de vetores de suporte (SVM)
+A regressão logística modela o logaritmo da razão de chances como combinação
+linear dos atributos; assim, o sinal de cada coeficiente indica se o atributo
+aumenta ou diminui o risco estimado, e a sua exponencial corresponde a uma
+razão de chances \cite{hastie:09}. A máquina de vetores de suporte (SVM)
 busca o hiperplano de margem máxima entre as classes e, com o núcleo RBF,
-produz fronteiras não lineares \cite{cortes:95}. O Random Forest agrega árvores
-de decisão treinadas em amostras \textit{bootstrap}, com sorteio de atributos a
-cada divisão, o que reduz a variância \cite{breiman:01}, enquanto o Gradient
-Boosting soma árvores rasas, cada uma ajustada ao gradiente do erro das
-anteriores \cite{friedman:01}. Por fim, o perceptron multicamadas (MLP) é uma
-rede neural de camadas densas treinada por retropropagação do gradiente
-\cite{hastie:09}.
+produz fronteiras não lineares \cite{cortes:95}. O Random Forest agrega
+árvores de decisão treinadas em amostras \textit{bootstrap}, com sorteio de
+atributos a cada divisão, o que reduz a variância; a importância de cada
+atributo pode ser medida pela redução média de impureza que ele proporciona
+nas divisões das árvores \cite{breiman:01}.
 
 Na avaliação, a precisão ($P$) é a fração de positivos preditos que são de
 fato doentes, e a revocação ($R$), ou sensibilidade, é a fração de doentes
-identificados. A medida $F_\beta$ (Equação~\ref{eq:fbeta}) combina as duas:
+identificados. A medida F1 (Equação~\ref{eq:f1}) é a média harmônica das duas:
 \begin{equation}
-\label{eq:fbeta}
-F_\beta = (1+\beta^2)\,\frac{P \cdot R}{\beta^2 P + R},
+\label{eq:f1}
+F_1 = \frac{2\,P \cdot R}{P + R}.
 \end{equation}
-em que $\beta=1$ resulta no F1 e $\beta=2$ dá à revocação peso maior, o que é
-adequado à triagem, em que o falso negativo tende a ser o erro mais grave. A
-área sob a curva ROC (AUC-ROC) corresponde à probabilidade de o modelo
-atribuir pontuação maior a um doente do que a um saudável escolhidos ao acaso,
-independentemente do limiar \cite{fawcett:06}, e o escore de Brier mede o erro
-quadrático médio das probabilidades estimadas \cite{brier:50}. Para a
-interpretação, a importância por permutação mede a piora de uma métrica quando
-um atributo é embaralhado \cite{breiman:01}, e os valores SHAP decompõem cada
-predição em contribuições aditivas dos atributos \cite{lundberg:17}.
+Na triagem, o falso negativo tende a ser o erro mais grave, o que justifica
+priorizar a revocação. Por fim, a área sob a curva ROC (AUC-ROC) corresponde à
+probabilidade de o modelo atribuir pontuação maior a um doente do que a um
+saudável escolhidos ao acaso, independentemente do limiar \cite{fawcett:06}.

@@ -1,8 +1,32 @@
 % =============================================================================
 % 7. Considerações éticas e limitações (extensão sugerida pela disciplina: 0,5 página)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
+%    Fonte: notebooks da main (01, células 8, 21, 23 e 24) e app/ (a API não
+%    grava as entradas: só calcula e devolve a predição).
 % =============================================================================
 \section{Considerações éticas e limitações}
 \label{sec:etica}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: vieses da base (centros, sexo, prevalência), privacidade e LGPD, riscos de uso indevido e limites de generalização.}
+Esta seção discute os vieses, a privacidade, os riscos de uso indevido e os
+limites de generalização do modelo. Quanto aos vieses, as mulheres são apenas
+21\% do desenvolvimento e têm taxa de doença bem menor que a dos homens, e o
+modelo atribui ao sexo masculino um coeficiente positivo. O modelo aprende,
+portanto, com poucos exemplos femininos e usa o sexo como fator de risco, o
+que pode reduzir a detecção de doença nas mulheres; como o desempenho não foi
+avaliado separadamente por sexo, esse efeito não foi medido. Além disso, os
+17,6\% de pacientes com colesterol registrado como zero recebem a mediana do
+treino, valor que pode não representar a medida real. Vieses desse tipo,
+quando não examinados, propagam-se em sistemas de apoio à decisão em saúde
+\cite{obermeyer:19}.
+
+Quanto à privacidade, os dados utilizados são públicos, anônimos e
+licenciados para reutilização. A aplicação recebe dados de saúde, que são
+dados pessoais sensíveis segundo a LGPD \cite{lgpd:18}, mas apenas calcula e
+devolve a predição, sem armazenar as entradas. Quanto ao uso indevido, o
+modelo estima o risco para apoio à triagem e não substitui a avaliação
+médica: os falsos negativos têm perfil de paciente saudável e recebem
+probabilidade baixa, de modo que uma predição negativa não deve dispensar a
+investigação de um paciente com sintomas. Por fim, a generalização é
+limitada: os dados vêm de quatro centros dos Estados Unidos e da Europa,
+coletados nos anos 1980 \cite{detrano:89}, a origem de cada paciente não é
+informada e o desempenho em outras populações, inclusive a brasileira, não
+foi avaliado.

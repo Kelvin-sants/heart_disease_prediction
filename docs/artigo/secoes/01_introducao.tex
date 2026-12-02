@@ -28,13 +28,14 @@ estimam a probabilidade de doença cardíaca a partir de 11 atributos clínicos 
 rotina e integrar o modelo selecionado a uma aplicação web de apoio à triagem.
 Utiliza-se o \textit{Heart Failure Prediction Dataset} \cite{fedesoriano:21},
 com 918 pacientes; apesar do nome, o seu atributo-alvo indica doença cardíaca,
-e não insuficiência cardíaca. \pendente{Contribuições: preencher quando os
-modelos e a aplicação estiverem prontos (modelos comparados, protocolo de
-validação, tratamento dos zeros, aplicação).} O código está disponível em
-repositório
-público\footnote{%
-% TODO (equipe): substituir pelo link real do repositório.
-\url{https://github.com/USUARIO/REPOSITORIO}}.
+e não insuficiência cardíaca. As contribuições são: (a) a comparação de três
+abordagens de famílias distintas sob validação cruzada aninhada, sem vazamento
+de dados; (b) a escolha de um limiar de decisão que prioriza a sensibilidade,
+feita sem uso do conjunto de teste; (c) a análise dos coeficientes do modelo e
+dos falsos negativos; e (d) uma aplicação web que carrega o \textit{pipeline}
+salvo e informa a classe e a probabilidade estimada. O código está disponível
+em repositório
+público\footnote{\url{https://github.com/Kelvin-sants/heart_disease_prediction}}.
 
 O restante do artigo está organizado da seguinte forma. As
 Seções~\ref{sec:fundamentacao} e~\ref{sec:relacionados} apresentam a
