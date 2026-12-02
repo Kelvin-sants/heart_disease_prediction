@@ -6,7 +6,7 @@ import joblib
 
 from fastapi.testclient import TestClient
 
-from app.api.domain.patient import PatientData
+from app.api.domain.patient import PatientData, PredictionResult
 from app.api.main import app, create_app
 from app.api.services.service import PredictionService
 
@@ -41,13 +41,19 @@ MODEL_PATIENT = {
 
 
 class FakePredictionPort:
-    def __init__(self, result: int):
+    def __init__(self, result: int, probability: float = 0.85, threshold: float = 0.4172):
         self.result = result
+        self.probability = probability
+        self.threshold = threshold
         self.received_patient = None
 
-    def predict(self, patient: PatientData) -> int:
+    def predict(self, patient: PatientData) -> PredictionResult:
         self.received_patient = patient
-        return self.result
+        return PredictionResult(
+            HeartDisease=self.result,
+            probability=self.probability,
+            threshold=self.threshold,
+        )
 
 
 class ApiTest(unittest.TestCase):
@@ -55,7 +61,10 @@ class ApiTest(unittest.TestCase):
         response = TestClient(app).post("/predict", json=MODEL_PATIENT)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"HeartDisease": 1})
+        body = response.json()
+        self.assertEqual(body["HeartDisease"], 1)
+        self.assertTrue(0.0 <= body["probability"] <= 1.0)
+        self.assertAlmostEqual(body["threshold"], 0.4172, places=3)
 
     def test_health(self):
         response = TestClient(create_app()).get("/health")
@@ -63,11 +72,14 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(response.json(), {"status": "ok"})
 
     def test_predict_delegates_patient_to_injected_port(self):
-        port = FakePredictionPort(result=1)
+        port = FakePredictionPort(result=1, probability=0.82, threshold=0.4172)
         response = TestClient(create_app(port)).post("/predict", json=PATIENT)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"HeartDisease": 1})
+        self.assertEqual(
+            response.json(),
+            {"HeartDisease": 1, "probability": 0.82, "threshold": 0.4172},
+        )
         self.assertEqual(port.received_patient, PatientData(**PATIENT))
 
     def test_predict_returns_503_until_adapter_is_configured(self):

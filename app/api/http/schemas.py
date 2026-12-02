@@ -24,3 +24,5 @@ class PatientFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     """Campos de saída da rota de predição"""
     HeartDisease: Literal[0, 1]
+    probability: float = Field(ge=0.0, le=1.0, description="Probabilidade estimada de doença cardíaca (0 a 1)")
+    threshold: float = Field(ge=0.0, le=1.0, description="Limiar de decisão aplicado pelo modelo")

@@ -28,4 +28,9 @@ def predict(
     service: PredictionService = Depends(get_prediction_service),
 ) -> PredictionResponse:
     patient_data = PatientData(**patient.model_dump())
-    return PredictionResponse(HeartDisease=service.predict(patient_data))
+    result = service.predict(patient_data)
+    return PredictionResponse(
+        HeartDisease=result.HeartDisease,
+        probability=result.probability,
+        threshold=result.threshold,
+    )

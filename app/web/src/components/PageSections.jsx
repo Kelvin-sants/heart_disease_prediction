@@ -59,6 +59,10 @@ export function SideColumn() {
 }
 
 export function PredictionFeedback({ requestStatus, result, error, feedbackRef }) {
+  const isPositive = result?.heartDisease === 1
+  const probPercent = result ? (result.probability * 100).toFixed(1).replace('.', ',') : null
+  const thresholdPercent = result ? (result.threshold * 100).toFixed(1).replace('.', ',') : null
+
   return (
     <>
       {requestStatus === 'error' && (
@@ -67,13 +71,18 @@ export function PredictionFeedback({ requestStatus, result, error, feedbackRef }
           <div><strong>Não foi possível concluir a análise</strong><p>{error}</p></div>
         </div>
       )}
-      {requestStatus === 'success' && (
-        <div className={`feedback feedback--result feedback--${result === 1 ? 'positive' : 'negative'}`} role="status" aria-live="polite" ref={feedbackRef}>
-          <span className="feedback-symbol" aria-hidden="true">{result === 1 ? '!' : '✓'}</span>
+      {requestStatus === 'success' && result && (
+        <div className={`feedback feedback--result feedback--${isPositive ? 'positive' : 'negative'}`} role="status" aria-live="polite" ref={feedbackRef}>
+          <span className="feedback-symbol" aria-hidden="true">{isPositive ? '!' : '✓'}</span>
           <div>
-            <span className="result-kicker">RESULTADO DA PREDIÇÃO · HeartDisease = {result}</span>
-            <strong>{result === 1 ? 'Presença de doença cardíaca indicada' : 'Ausência de doença cardíaca indicada'}</strong>
-            <p>Este resultado representa a classificação do modelo para os dados informados.</p>
+            <span className="result-kicker">
+              RESULTADO DA PREDIÇÃO · HeartDisease = {result.heartDisease} · Probabilidade: {probPercent}%
+            </span>
+            <strong>{isPositive ? 'Presença de doença cardíaca indicada' : 'Ausência de doença cardíaca indicada'}</strong>
+            <p>
+              Probabilidade estimada de doença cardíaca: <strong>{probPercent}%</strong> (limiar de triagem do modelo: {thresholdPercent}%).
+              Este resultado serve apenas como apoio inicial e não substitui avaliação médica.
+            </p>
           </div>
         </div>
       )}

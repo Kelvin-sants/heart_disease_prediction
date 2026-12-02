@@ -24,5 +24,6 @@ python -m unittest discover -s app/api/tests -v
 
 `POST /predict` usa o modelo em `models/heart_pipeline.joblib`. O corpo da
 requisição deve conter os 11 campos definidos em `models/metadata.json`.
-O retorno é `{"HeartDisease": 0}` ou `{"HeartDisease": 1}`. O resultado é
+O retorno traz `HeartDisease` (`0` ou `1`), `probability` (probabilidade estimada
+de `0` a `1`) e `threshold` (limiar aplicado pelo modelo). O resultado é apenas
 apoio à triagem e não substitui avaliação médica.

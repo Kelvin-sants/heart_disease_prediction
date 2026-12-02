@@ -66,11 +66,20 @@ export default function usePrediction() {
       if (!response.ok) throw new Error('Não foi possível obter a predição. Tente novamente.')
 
       const data = await response.json()
-      if (data.HeartDisease !== 0 && data.HeartDisease !== 1) {
+      if (
+        (data.HeartDisease !== 0 && data.HeartDisease !== 1) ||
+        typeof data.probability !== 'number' ||
+        data.probability < 0 ||
+        data.probability > 1
+      ) {
         throw new Error('A API retornou um resultado inesperado. Tente novamente.')
       }
 
-      setResult(data.HeartDisease)
+      setResult({
+        heartDisease: data.HeartDisease,
+        probability: data.probability,
+        threshold: typeof data.threshold === 'number' ? data.threshold : 0.4172,
+      })
       setRequestStatus('success')
     } catch (caughtError) {
       if (requestController.current !== controller) return
