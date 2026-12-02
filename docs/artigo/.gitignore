@@ -1,0 +1,12 @@
+# Arquivos gerados pela compilação do LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# O artigo.pdf fica versionado, para quem não tem LaTeX ler o artigo.
+# Recompilar e substituir sempre que as fontes mudarem.

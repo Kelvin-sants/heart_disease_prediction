@@ -1,0 +1,59 @@
+% =============================================================================
+% 3. Trabalhos relacionados, com tabela (extensão sugerida: 1 página)
+%    Os números são os reportados pelos próprios autores, conferidos no resumo
+%    ou no texto completo de cada artigo.
+% =============================================================================
+\section{Trabalhos relacionados}
+\label{sec:relacionados}
+
+Esta seção apresenta trabalhos que utilizaram dados clínicos tabulares na
+predição de doença cardíaca, resumidos na Tabela~\ref{tab:relacionados}. As
+bases públicas empregadas por eles derivam da coleta de
+\citeonline{detrano:89}, cujos centros de origem apresentavam prevalências de
+doença entre 38\% e 84\%.
+
+Sobre as bases do repositório UCI, \citeonline{amin:19} obtiveram 87,4\% de
+acurácia com um voto entre Naive Bayes e regressão logística, e
+\citeonline{mohan:19} alcançaram 88,7\% com um modelo híbrido de Random Forest
+e modelo linear. Com as bases combinadas, \citeonline{ghosh:21} relataram
+99,05\% de acurácia com Random Forest associado a \textit{bagging}, e
+\citeonline{ali:21}, 100\% com Random Forest. A concatenação das cinco bases de
+origem, contudo, contém 272 registros duplicados entre 1.190
+\cite{fedesoriano:21}, o que pode levar um mesmo paciente ao treino e ao teste
+e elevar as métricas.
+
+Na versão sem duplicatas, com 918 pacientes, \citeonline{chulde:25} obtiveram
+AUC de 0,97 com Random Forest em uma divisão de 80\% e 20\%, e
+\citeonline{qumsiyeh:26}, que imputaram os zeros de colesterol pela mediana
+dentro da validação cruzada, obtiveram AUC de 0,946 com k-NN e explicaram as
+predições com valores SHAP. No Brasil, \citeonline{correia:21} não encontraram
+diferença entre um algoritmo de AM e a regressão logística (AUC de 0,81 e
+0,82) em 962 pacientes com dor torácica aguda.
+
+Em síntese, a literatura concentra-se em uma métrica agregada, obtida sob
+protocolos distintos, de modo que os valores da Tabela~\ref{tab:relacionados}
+não são diretamente comparáveis. \pendente{Diferença deste trabalho em relação
+aos anteriores: completar com o que o grupo fizer.}
+
+\begin{table}[!htb]
+\centering
+\caption{Trabalhos relacionados. Resultados reportados pelos próprios autores,
+sob protocolos distintos.}
+\label{tab:relacionados}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Trabalho} & \textbf{Dados} & \textbf{Melhor modelo} & \textbf{Resultado} \\
+\midrule
+\citeonline{amin:19}     & UCI (Cleveland e Statlog)   & Voto (NB + RL)       & Acurácia 87,4\% \\
+\citeonline{mohan:19}    & UCI (Cleveland)             & RF + modelo linear   & Acurácia 88,7\% \\
+\citeonline{ghosh:21}    & Cinco bases UCI combinadas  & RF com \textit{bagging} & Acurácia 99,05\% \\
+\citeonline{ali:21}      & Base do Kaggle              & Random Forest        & Acurácia 100\% \\
+\citeonline{chulde:25}   & 918 pacientes (Kaggle)      & Random Forest        & AUC 0,97 \\
+\citeonline{qumsiyeh:26} & 918 pacientes (Kaggle)      & k-NN                 & AUC 0,946 \\
+\citeonline{correia:21}  & 962 pacientes (Salvador)    & AM e RL              & AUC 0,81 e 0,82 \\
+% TODO (equipe): acrescentar, após um \midrule, a linha "Este trabalho" com o
+% melhor modelo e o resultado no teste.
+\bottomrule
+\end{tabular}
+\end{table}
