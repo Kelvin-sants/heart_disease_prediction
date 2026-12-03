@@ -76,7 +76,7 @@ export function PredictionFeedback({ requestStatus, result, error, feedbackRef }
           <span className="feedback-symbol" aria-hidden="true">{isPositive ? '!' : '✓'}</span>
           <div>
             <span className="result-kicker">
-              RESULTADO DA PREDIÇÃO · HeartDisease = {result.heartDisease} · Probabilidade: {probPercent}%
+              RESULTADO DA ANÁLISE · HeartDisease = {result.heartDisease} · Probabilidade: {probPercent}%
             </span>
             <strong>{isPositive ? 'Presença de doença cardíaca indicada' : 'Ausência de doença cardíaca indicada'}</strong>
             <p>
