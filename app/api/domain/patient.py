@@ -14,3 +14,10 @@ class PatientData:
     ExerciseAngina: str
     Oldpeak: float
     ST_Slope: str
+
+
+@dataclass(frozen=True, slots=True)
+class PredictionResult:
+    HeartDisease: int
+    probability: float
+    threshold: float

@@ -1,8 +1,72 @@
-% =============================================================================
-% 6. A aplicação (extensão sugerida pela disciplina: 1 página)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
-% =============================================================================
 \section{A aplicação}
 \label{sec:aplicacao}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: diagrama da arquitetura, tecnologias, uso do pipeline salvo, validação das entradas e capturas de tela.}
+Para que um usuário final consiga consultar o modelo sem rodar código,
+integramos o \textit{pipeline} salvo a uma aplicação web. A arquitetura,
+mostrada na Figura~\ref{fig:arquitetura}, usa dois serviços coordenados pelo
+Docker Compose: uma interface em React com Vite servida pelo nginx e uma API
+em FastAPI. O nginx redireciona chamadas com prefixo \texttt{/api} para a API,
+que separa as responsabilidades em rotas HTTP (validação da entrada), camada de
+serviço (checagem da resposta) e um adaptador que carrega diretamente o arquivo
+\texttt{heart\_pipeline.joblib}. Com isso, a aplicação executa exatamente o
+mesmo pré-processamento e o mesmo limiar do treinamento, sem reimplementar
+nenhuma regra manualmente.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  node distance=0.35cm and 0.5cm,
+  caixa/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+                minimum height=0.9cm},
+  seta/.style={-{Stealth[length=2mm]}, semithick}]
+\node[caixa, text width=1.7cm] (u) {Usuário\\(navegador)};
+\node[caixa, text width=2.6cm, right=0.6cm of u] (w) {Interface web\\React + Vite\\(nginx)};
+\node[caixa, text width=1.9cm, right=1.2cm of w] (r) {Rotas HTTP\\{\scriptsize\texttt{POST /predict}}};
+\node[caixa, text width=1.4cm, right=of r] (s) {Serviço};
+\node[caixa, text width=2.2cm, right=of s] (a) {Adaptador\\\texttt{joblib}};
+\node[caixa, text width=4.4cm, below=0.55cm of a, xshift=-1.2cm, fill=gray!15]
+  (m) {{\scriptsize\texttt{heart\_pipeline.joblib}}\\pré-processamento +\\regressão logística + limiar};
+\draw[seta] (u) -- (w);
+\draw[seta] (w) -- node[above, font=\scriptsize] {JSON} (r);
+\draw[seta] (r) -- (s);
+\draw[seta] (s) -- (a);
+\draw[seta] (a.south) -- (a.south |- m.north);
+\node[draw, dashed, rounded corners=3pt, inner sep=4pt, fit=(r)(s)(a),
+  label={[font=\scriptsize]above:API FastAPI}] {};
+\node[draw, dotted, rounded corners=3pt, inner sep=9pt, fit=(w)(r)(s)(a)(m),
+  label={[font=\scriptsize]below left:Docker Compose}] {};
+\end{tikzpicture}
+\caption{Arquitetura da aplicação. A interface envia os 11 atributos para a
+API, que roda o \textit{pipeline} salvo e devolve a classe, a probabilidade e o
+limiar.}
+\label{fig:arquitetura}
+\end{figure}
+
+Na tela principal, os 11 atributos ficam organizados em três blocos
+(informações básicas, medidas clínicas e sintomas e esforço), com seletores
+para os campos categóricos. As entradas passam por duas checagens: o formulário
+impede envio de campos vazios ou não numéricos, e a API valida tipos, opções
+permitidas, idade e frequência máxima positivas, pressão e colesterol não
+negativos e bloqueia campos desconhecidos, devolvendo mensagem clara caso algo
+esteja fora do esperado. Zeros em colesterol e pressão arterial são aceitos e
+substituídos pela mediana dentro do próprio \textit{pipeline}. Como resposta, a
+interface mostra a classe prevista, a probabilidade estimada em porcentagem, o
+limiar de triagem (41,7\%) e o aviso de que a ferramenta serve apenas como
+apoio inicial e não substitui avaliação médica. Um indicador no topo também
+informa se a API está conectada. A Figura~\ref{fig:tela} traz um exemplo da
+aplicação em funcionamento.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.62\textwidth]{aplicacao_tela}
+\caption{Tela da aplicação após consultar um paciente de 58 anos com dor
+assintomática, angina no exercício e inclinação ST plana: classe positiva,
+probabilidade de 98,5\% e limiar de triagem de 41,7\%.}
+\label{fig:tela}
+\end{figure}
+
+O projeto inclui sete testes automatizados na API (cobrindo a rota de saúde, a
+predição com o modelo real, a compatibilidade das 11 colunas com o
+\texttt{.joblib} e a rejeição de entradas inválidas) e testes unitários na
+conversão do formulário no front-end. As instruções completas para subir o
+sistema com Docker Compose ou localmente estão no README do repositório.

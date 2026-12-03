@@ -1,8 +1,4 @@
-"""Carregamento dos dados e divisão desenvolvimento/teste.
-
-A divisão existe só nesta função. Todos os notebooks a chamam, então é
-impossível que dois experimentos usem conjuntos de teste diferentes.
-"""
+"""Leitura do CSV e divisão desenvolvimento/teste."""
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -11,17 +7,7 @@ from src.config import ATRIBUTOS, CAMINHO_DADOS, SEED, TARGET, TEST_SIZE
 
 
 def carregar_dados(caminho=CAMINHO_DADOS):
-    """Lê o CSV e confere se as colunas esperadas estão presentes.
-
-    Parâmetros
-    ----------
-    caminho : str ou Path
-        Caminho do CSV. Por padrão, notebooks/database/heart.csv.
-
-    Retorna
-    -------
-    pandas.DataFrame com os 11 atributos e o alvo, sem nenhuma alteração.
-    """
+    """Lê o CSV e verifica se todas as colunas esperadas existem."""
     df = pd.read_csv(caminho)
 
     faltando = set(ATRIBUTOS + [TARGET]) - set(df.columns)
@@ -32,21 +18,7 @@ def carregar_dados(caminho=CAMINHO_DADOS):
 
 
 def separar_desenvolvimento_teste(df):
-    """Separa o conjunto de desenvolvimento (80%) e o de teste (20%).
-
-    Usa ``train_test_split(test_size=0.2, stratify=y, random_state=42)`` para
-    garantir que todos os notebooks avaliem exatamente o mesmo conjunto de teste.
-
-    - Estratificada pelo alvo: os dois conjuntos mantêm a proporção de positivos.
-    - Semente fixa: chamadas repetidas devolvem sempre as mesmas linhas.
-
-    O teste deve ser usado apenas na avaliação final de cada modelo.
-
-    Retorna
-    -------
-    X_dev, X_teste, y_dev, y_teste
-        (mesma ordem de ``train_test_split``)
-    """
+    """Divide os dados em desenvolvimento (80%) e teste (20%) de forma estratificada."""
     X = df[ATRIBUTOS]
     y = df[TARGET]
 

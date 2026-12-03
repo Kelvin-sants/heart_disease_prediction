@@ -1,8 +1,129 @@
-% =============================================================================
-% 5. Resultados e discussão (extensão sugerida pela disciplina: 2 páginas)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
-% =============================================================================
 \section{Resultados e discussão}
 \label{sec:resultados}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: tabela com média e desvio-padrão da validação cruzada (melhor valor em negrito), métricas no teste com matriz de confusão, escolha do limiar, interpretação (permutação e SHAP) e análise de erros e de subgrupos.}
+A seguir apresentamos os resultados da validação cruzada aninhada, a avaliação
+no conjunto de teste, a interpretação das variáveis mais influentes e a análise
+dos erros do modelo final.
+
+\subsection{Comparação de modelos}
+
+Os resultados da validação cruzada aninhada 5$\times$5 estão na
+Tabela~\ref{tab:cv}. Os três modelos ficaram bem próximos: o Random Forest
+alcançou a maior AUC média (0,932), enquanto a regressão logística e a SVM
+empataram em 0,921. A diferença de 0,011 entre o primeiro e os demais é bem
+menor que o desvio-padrão entre os folds (0,029 a 0,035). Além disso, nenhum
+dos três chegou a 0,90 de revocação média com o corte padrão, reforçando a
+importância de ajustar o limiar.
+
+\begin{table}[!htb]
+\centering
+\caption{Desempenho na validação cruzada aninhada 5$\times$5 (média $\pm$
+desvio-padrão nas partições externas, limiar padrão). Em negrito, o melhor
+valor de cada coluna.}
+\label{tab:cv}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{AUC-ROC} & \textbf{Revocação} & \textbf{Precisão} & \textbf{F1} & \textbf{Acurácia} \\
+\midrule
+Regressão logística & 0,921 $\pm$ 0,035 & 0,867 $\pm$ 0,020 & \textbf{0,861 $\pm$ 0,047} & 0,863 $\pm$ 0,020 & \textbf{0,847 $\pm$ 0,028} \\
+SVM (RBF)           & 0,921 $\pm$ 0,035 & 0,874 $\pm$ 0,026 & 0,854 $\pm$ 0,048 & 0,863 $\pm$ 0,021 & 0,846 $\pm$ 0,030 \\
+Random Forest       & \textbf{0,932 $\pm$ 0,029} & \textbf{0,882 $\pm$ 0,041} & 0,850 $\pm$ 0,059 & \textbf{0,864 $\pm$ 0,034} & 0,846 $\pm$ 0,044 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como o desempenho foi equivalente dentro da margem de variação, escolhemos a
+regressão logística como modelo final. Ela é a abordagem mais simples, permite
+ler diretamente o peso de cada variável clínica --- característica desejável em
+decisões de alto impacto quando não há ganho claro de modelos caixa-preta
+\cite{rudin:19} --- e ainda mostrou boa estabilidade, escolhendo $C=0{,}1$ nos
+cinco folds externos. A SVM teve a mesma AUC média, mas não gera probabilidades
+por padrão nessa versão do scikit-learn, enquanto o Random Forest só se
+destacaria se o único critério fosse maximizar a AUC.
+
+\subsection{Modelo final e avaliação no teste}
+
+Na busca final sobre os 734 pacientes de desenvolvimento, o melhor ajuste foi
+$C=1$ sem ponderação das classes, com AUC OOF de 0,919. A
+Figura~\ref{fig:limiar} mostra como precisão e revocação OOF variam com o
+limiar e como as probabilidades das duas classes se distribuem. Como as classes
+se sobrepõem principalmente na faixa intermediária, baixar o limiar de 0,5 para
+0,417 reduziu os falsos negativos OOF de 54 para 39, aumentando os falsos
+positivos de 58 para 69, com revocação de 0,904 e precisão de 0,842.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.9\textwidth]{limiar_oof}
+\caption{Ajuste do limiar nas predições OOF do desenvolvimento: precisão e
+revocação por limiar (esquerda) e histograma das probabilidades por classe
+(direita). A linha contínua marca 0,417 e a pontilhada marca 0,5.}
+\label{fig:limiar}
+\end{figure}
+
+Na avaliação final com os 184 pacientes de teste (Tabela~\ref{tab:teste}), a
+regressão logística com limiar ajustado identificou 96 dos 102 doentes
+(revocação de 0,941, precisão de 0,857 e AUC de 0,933). Comparado ao corte de
+0,5, o ajuste evitou três falsos negativos ao custo de quatro falsos positivos,
+mantendo o F1 praticamente estável (0,897 contra 0,899). A SVM alcançou a maior
+precisão (0,901) e a maior AUC (0,939) no teste, mas deixou passar 11 doentes,
+e o Random Forest deixou passar 10. Como o conjunto de teste não participa da
+seleção do modelo e as diferenças de AUC foram pequenas, mantivemos a escolha
+feita na validação cruzada. A AUC de 0,933 no teste ficou um pouco acima da
+média de 0,921 da validação, dentro do intervalo de 0,866 a 0,962 observado nos
+cinco folds externos.
+
+\begin{table}[!htb]
+\centering
+\caption{Desempenho no conjunto de teste (184 pacientes, sendo 102 doentes) e
+matriz de confusão (VN, FP, FN, VP). Em negrito, o melhor valor de cada
+coluna.}
+\label{tab:teste}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccrrrr@{}}
+\toprule
+\textbf{Modelo (limiar)} & \textbf{AUC-ROC} & \textbf{Revocação} & \textbf{Precisão} & \textbf{F1} & \textbf{Acurácia} & \textbf{VN} & \textbf{FP} & \textbf{FN} & \textbf{VP} \\
+\midrule
+Regressão logística (0,5)   & 0,933 & 0,912 & 0,886 & \textbf{0,899} & \textbf{0,886} & 70 & 12 & 9 & 93 \\
+Regressão logística (0,417) & 0,933 & \textbf{0,941} & 0,857 & 0,897 & 0,880 & 66 & 16 & \textbf{6} & 96 \\
+SVM (padrão)                & \textbf{0,939} & 0,892 & \textbf{0,901} & 0,897 & \textbf{0,886} & 72 & 10 & 11 & 91 \\
+Random Forest (0,5)         & 0,925 & 0,902 & 0,876 & 0,889 & 0,875 & 69 & 13 & 10 & 92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretação e análise de erros}
+
+\begin{wrapfigure}{r}{0.45\textwidth}
+\vspace{-1.2em}
+\centering
+\includegraphics[width=0.43\textwidth]{coeficientes_rl}
+\caption{Coeficientes da regressão logística final (variáveis numéricas
+padronizadas).}
+\label{fig:coef}
+\vspace{-1em}
+\end{wrapfigure}
+Os coeficientes da regressão logística final aparecem na Figura~\ref{fig:coef}.
+A inclinação ST ascendente é o fator que mais empurra a previsão para baixo,
+enquanto dor assintomática e inclinação ST plana são os que mais elevam a
+probabilidade estimada de doença, seguidos por sexo masculino, glicemia de jejum
+alterada e angina no exercício. Colesterol, pressão arterial e idade ficaram com pesos próximos de
+zero, o que bate com o padrão visto na análise exploratória
+(Figura~\ref{fig:eda_correlacao}). O Random Forest apontou praticamente o mesmo
+topo de importância: categorias da inclinação ST, dor assintomática e
+\textit{Oldpeak} foram os atributos que mais reduziram a impureza nas árvores.
+Essa convergência entre um modelo linear e um conjunto de árvores sugere que o
+sinal principal da base está concentrado nesses atributos.
+
+Olhando para os erros no teste, o modelo final cometeu seis falsos negativos,
+todos com probabilidade baixa (entre 0,048 e 0,162, a mais de 0,15 abaixo do
+limiar). Cinco desses pacientes tinham inclinação ST ascendente, nenhum tinha
+dor assintomática e nenhum apresentou angina no exercício --- ou seja, eram
+casos positivos com perfil muito parecido com o de pacientes saudáveis; dois
+tinham \textit{Oldpeak} elevado (3,0 e 3,2), mas o peso negativo da inclinação
+ascendente acabou prevalecendo. Por terem ficado longe do limiar, esses casos
+não seriam corrigidos apenas mudando o ponto de corte e indicam limites dos
+atributos disponíveis na base. Já entre os 16 falsos positivos, seis ficaram a
+menos de 0,15 do limiar, reflexo direto da opção por priorizar a revocação.

@@ -1,8 +1,8 @@
 # Predição de Doença Cardíaca
 
-Trabalho final da disciplina de Inteligência Artificial (DEIN0118). O projeto treina e compara três modelos de classificação binária para estimar o risco de doença cardíaca (`HeartDisease`: `0` = sem doença, `1` = com doença) a partir de 11 dados clínicos básicos.
+Trabalho final da disciplina de Inteligência Artificial (DEIN0118). A ideia do projeto é treinar e comparar modelos de classificação binária para estimar o risco de doença cardíaca (`HeartDisease`: `0` = sem doença, `1` = com doença) a partir de 11 dados clínicos básicos e disponibilizar o modelo escolhido em uma aplicação web funcional.
 
-A ferramenta tem foco em apoio à triagem inicial e não substitui avaliação médica.
+A aplicação foi pensada como apoio à triagem inicial e não substitui a avaliação de um profissional de saúde.
 
 ## Vídeo de demonstração
 
@@ -12,13 +12,15 @@ A ferramenta tem foco em apoio à triagem inicial e não substitui avaliação m
 
 ```text
 heart_disease_prediction/
-├── app/                              # aplicação de interface (em desenvolvimento)
+├── app/
+│   ├── api/                          # API em FastAPI que carrega o pipeline salvo
+│   └── web/                          # interface web em React + Vite
 ├── models/
-│   ├── heart_pipeline.joblib         # modelo final salvo (Regressão Logística + limiar)
-│   └── metadata.json                 # metadados, faixas de entrada e métricas do modelo
+│   ├── heart_pipeline.joblib         # modelo final salvo (Regressão Logística + pré-processamento + limiar)
+│   └── metadata.json                 # versões, faixas de entrada e métricas do modelo
 ├── notebooks/
 │   ├── database/heart.csv            # base de dados (918 pacientes)
-│   ├── 01_regressao_logistica.ipynb  # EDA, baseline/modelo final, análise de erros e persistência
+│   ├── 01_regressao_logistica.ipynb  # análise exploratória, modelo final, análise de erros e persistência
 │   ├── 02_random_forest.ipynb        # treinamento, avaliação e importância de atributos (Random Forest)
 │   └── 03_svm.ipynb                  # treinamento e avaliação do SVM (kernel RBF)
 ├── src/
@@ -27,22 +29,23 @@ heart_disease_prediction/
 │   ├── preprocessamento.py           # ColumnTransformer compartilhado pelos modelos
 │   ├── modelos.py                    # pipelines e grades de hiperparâmetros
 │   └── avaliacao.py                  # validação cruzada aninhada, métricas e ajuste de limiar
-├── requirements.txt                  # bibliotecas e versões exatas
+├── docker-compose.yml                # sobe a API e o front-end juntos
+├── requirements.txt                  # bibliotecas usadas no treinamento/notebooks
 └── README.md
 ```
 
 ## Base de dados e pré-processamento
 
-- **Fonte:** Heart Failure Prediction Dataset (Kaggle / combinação de bases públicas do UCI Machine Learning Repository), contendo 918 registros anônimos (sem dados pessoais identificáveis) e 11 atributos de entrada (`Age`, `Sex`, `ChestPainType`, `RestingBP`, `Cholesterol`, `FastingBS`, `RestingECG`, `MaxHR`, `ExerciseAngina`, `Oldpeak`, `ST_Slope`).
-- **Divisão dos dados:** 80% para desenvolvimento (734 pacientes; 55,3% positivos) e 20% para teste (184 pacientes; 55,4% positivos), de forma estratificada e com `random_state = 42`. O conjunto de teste fica separado desde o início e só é avaliado no final.
-- **Pré-processamento dentro de `Pipeline` (`src/preprocessamento.py`):** todo ajuste de mediana, escala e codificação é feito apenas nos dados de treino (ou dentro de cada fold da validação cruzada), evitando vazamento de dados:
-  - `Cholesterol` e `RestingBP`: zeros são impossíveis clinicamente e são tratados como faltantes, substituídos pela mediana do treino e padronizados (`StandardScaler`).
-  - `Age`, `FastingBS`, `MaxHR`, `Oldpeak`: imputação por mediana (proteção contra valores ausentes) e padronização (`StandardScaler`).
+- **Fonte:** Heart Failure Prediction Dataset (Kaggle / combinação de bases públicas do UCI Machine Learning Repository), com 918 registros anônimos e 11 atributos (`Age`, `Sex`, `ChestPainType`, `RestingBP`, `Cholesterol`, `FastingBS`, `RestingECG`, `MaxHR`, `ExerciseAngina`, `Oldpeak`, `ST_Slope`).
+- **Divisão dos dados:** 80% para desenvolvimento (734 pacientes; 55,3% positivos) e 20% para teste (184 pacientes; 55,4% positivos), estratificada pelo alvo e com `random_state = 42`. O conjunto de teste só entra na avaliação final.
+- **Pré-processamento dentro de `Pipeline` (`src/preprocessamento.py`):** tudo é ajustado só nos dados de treino (ou dentro de cada fold da validação cruzada), evitando vazamento de dados:
+  - `Cholesterol` e `RestingBP`: zeros são tratados como dado ausente, preenchidos com a mediana do treino e padronizados (`StandardScaler`).
+  - `Age`, `FastingBS`, `MaxHR`, `Oldpeak`: imputação por mediana (caso apareça valor faltante) e padronização (`StandardScaler`).
   - `Sex`, `ChestPainType`, `RestingECG`, `ExerciseAngina`, `ST_Slope`: `OneHotEncoder(handle_unknown="ignore")`.
 
 ## Modelos comparados e resultados
 
-Os três modelos (baseline linear + duas famílias diferentes) foram avaliados com a mesma divisão de dados e validação cruzada aninhada 5x5 no conjunto de desenvolvimento, além da avaliação final no conjunto de teste (184 pacientes):
+Comparamos três modelos de famílias diferentes usando a mesma divisão de dados e validação cruzada aninhada 5x5 no desenvolvimento, além da avaliação final nos 184 pacientes de teste:
 
 | Modelo | Hiperparâmetros escolhidos | AUC-ROC (Validação 5x5) | Acurácia (Teste) | Precisão (Teste) | Revocação (Teste) | F1 (Teste) | AUC-ROC (Teste) |
 |---|---|---|---|---|---|---|---|
@@ -51,49 +54,64 @@ Os três modelos (baseline linear + duas famílias diferentes) foram avaliados c
 | Random Forest | `n_estimators=100`, `max_depth=10`, `min_samples_leaf=5` | 0,932 ± 0,029 | 0,875 | 0,876 | 0,902 | 0,889 | 0,925 |
 | SVM (kernel RBF) | `C=10`, `gamma=0.01`, `class_weight='balanced'` | 0,921 ± 0,035 | 0,886 | 0,901 | 0,892 | 0,897 | 0,939 |
 
-### Escolha do modelo final e ajuste de limiar
+Os três tiveram desempenho parecido. Salvamos a **Regressão Logística** em `models/heart_pipeline.joblib` por ser mais simples de explicar, gerar probabilidades bem comportadas e facilitar o ajuste do limiar. Como o foco é triagem, ajustamos o limiar nas predições de validação (*out-of-fold*) para atingir pelo menos 90% de revocação; com o limiar `0,4172` (41,7%), a revocação no teste subiu de 91,2% para 94,1% (de 9 para 6 falsos negativos).
 
-Os três algoritmos tiveram desempenho próximo. Escolhemos a **Regressão Logística** como modelo final salvo em `models/heart_pipeline.joblib` porque é simples, rápida, gera probabilidades bem calibradas e permite explicar diretamente o peso de cada atributo clínico.
+Por causa desse ajuste, a aplicação marca `HeartDisease = 1` sempre que a probabilidade estimada for **maior ou igual a 41,7%** (e não 50%, como no corte padrão). Assim, um caso com probabilidade de 42%, por exemplo, já acende o alerta de triagem por segurança, para evitar deixar passar pacientes com risco real.
 
-Como se trata de um cenário de triagem, ajustamos o limiar de decisão usando predições *out-of-fold* no desenvolvimento para garantir revocação mínima de 90%. Com o limiar `0,4172`, a revocação no teste subiu de 91,2% para 94,1% (reduzindo os falsos negativos de 9 para 6 em 184 pacientes).
+## Como rodar a aplicação
 
-## Como instalar e executar em uma máquina limpa
+### Opção 1: Docker Compose (mais simples)
 
-Requisitos: **Python 3.14** e as versões listadas em `requirements.txt` (o carregamento do modelo salvo exige `scikit-learn==1.9.1`).
-
-### Linux / macOS
+Na raiz do projeto, basta rodar:
 
 ```bash
-# 1. Clonar o repositório e entrar na pasta
-cd heart_disease_prediction
-
-# 2. Criar e ativar o ambiente virtual
-python3.14 -m venv .venv
-source .venv/bin/activate
-
-# 3. Instalar as dependências
-pip install -r requirements.txt
-pip install nbconvert jupyterlab   # para executar notebooks via terminal ou navegador
+docker compose up --build
 ```
 
-### Windows (PowerShell)
+Depois de subir os containers:
+- **Interface Web:** `http://localhost:5173`
+- **Documentação da API (Swagger):** `http://localhost:8000/docs`
+- **Verificação de saúde da API:** `http://localhost:8000/health`
 
-```powershell
-# 1. Entrar na pasta do projeto
-cd heart_disease_prediction
+Para encerrar os containers:
 
-# 2. Criar e ativar o ambiente virtual
-py -3.14 -m venv .venv
-.venv\Scripts\Activate.ps1
+```bash
+docker compose down
+```
 
-# 3. Instalar as dependências
+### Opção 2: Rodando localmente (sem Docker)
+
+Você precisa de **Python 3.14** e **Node.js 22+**.
+
+1. **Subir a API** (a partir da raiz do repositório):
+
+```bash
+python3.14 -m venv .venv
+source .venv/bin/activate                  # Windows (PowerShell): .venv\Scripts\Activate.ps1
+pip install -r app/api/requirements.txt
+python -m uvicorn app.api.main:app --reload
+```
+
+2. **Subir a interface web** (em outro terminal):
+
+```bash
+cd app/web
+npm install
+npm run dev
+```
+
+A API carrega diretamente `models/heart_pipeline.joblib` (sem reimplementar pré-processamento) e devolve em `POST /predict` a classe prevista (`HeartDisease`), a probabilidade estimada (`probability`) e o limiar aplicado (`threshold`).
+
+## Como rodar os notebooks de treinamento
+
+Os três notebooks em `notebooks/` são independentes e reproduzem todo o treinamento e a avaliação. Na raiz do projeto, com o ambiente virtual ativo:
+
+```bash
 pip install -r requirements.txt
 pip install nbconvert jupyterlab
 ```
 
-### Rodando os notebooks
-
-Os três notebooks em `notebooks/` são independentes e podem ser abertos no Jupyter (`jupyter lab`) ou executados direto pelo terminal:
+Você pode abrir no navegador com `jupyter lab` ou executar direto pelo terminal:
 
 ```bash
 jupyter nbconvert --execute --to notebook --inplace notebooks/01_regressao_logistica.ipynb
@@ -101,34 +119,18 @@ jupyter nbconvert --execute --to notebook --inplace notebooks/02_random_forest.i
 jupyter nbconvert --execute --to notebook --inplace notebooks/03_svm.ipynb
 ```
 
-Apenas `01_regressao_logistica.ipynb` regrava `models/heart_pipeline.joblib` e `models/metadata.json`.
+Apenas o notebook `01_regressao_logistica.ipynb` regrava `models/heart_pipeline.joblib` e `models/metadata.json`.
 
-## Como carregar o modelo salvo na aplicação (`app/`)
+## Testes automatizados
 
-O arquivo `models/heart_pipeline.joblib` já contém o pré-processamento (`ColumnTransformer`), a Regressão Logística treinada e o limiar ajustado (`FixedThresholdClassifier`). Não é necessário reimplementar nenhuma etapa de pré-processamento na interface:
+- **Testes da API** (a partir da raiz, com `app/api/requirements-dev.txt` instalado):
 
-```python
-import joblib
-import pandas as pd
-
-modelo = joblib.load("models/heart_pipeline.joblib")
-
-paciente = pd.DataFrame([{
-    "Age": 58,
-    "Sex": "M",
-    "ChestPainType": "ASY",
-    "RestingBP": 140,
-    "Cholesterol": 0,       # 0 é tratado automaticamente pela mediana do treino
-    "FastingBS": 1,
-    "RestingECG": "Normal",
-    "MaxHR": 120,
-    "ExerciseAngina": "Y",
-    "Oldpeak": 1.5,
-    "ST_Slope": "Flat",
-}])
-
-probabilidade = modelo.predict_proba(paciente)[0, 1]
-classe_prevista = int(modelo.predict(paciente)[0])   # usa o limiar 0,4172 embutido
+```bash
+python -m unittest discover -s app/api/tests -v
 ```
 
-As faixas observadas de entrada, categorias válidas e metadados do modelo estão disponíveis em `models/metadata.json`.
+- **Testes do front-end** (dentro de `app/web`):
+
+```bash
+npm test
+```

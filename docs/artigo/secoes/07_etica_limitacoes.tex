@@ -1,8 +1,29 @@
-% =============================================================================
-% 7. Considerações éticas e limitações (extensão sugerida pela disciplina: 0,5 página)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
-% =============================================================================
 \section{Considerações éticas e limitações}
 \label{sec:etica}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: vieses da base (centros, sexo, prevalência), privacidade e LGPD, riscos de uso indevido e limites de generalização.}
+Mesmo com bons resultados na validação e no teste, o modelo carrega limitações
+importantes que precisam ficar claras para qualquer pessoa que utilize a
+ferramenta. Um primeiro ponto é o viés de representação na base: as mulheres
+correspondem a apenas 21\% do conjunto de desenvolvimento e têm uma taxa de
+doença muito menor do que a dos homens, o que levou a regressão logística a
+atribuir um peso positivo ao sexo masculino. Como há menos exemplos femininos e
+não medimos as métricas separadamente por sexo, existe o risco de a
+sensibilidade ser menor para mulheres. Outro ponto é o colesterol zerado em
+17,6\% dos pacientes do desenvolvimento: substituir esses zeros pela mediana do
+treino evita descartar registros, mas não recupera o valor real do exame. Na
+área da saúde, vieses de dados que passam despercebidos podem se amplificar
+quando o modelo vira ferramenta de apoio à decisão \cite{obermeyer:19}.
+
+Em relação à privacidade, a base de treino é pública, anônima e aberta. Na
+aplicação web, embora os campos informados sejam dados pessoais sensíveis de
+saúde segundo a LGPD \cite{lgpd:18}, a API processa a requisição apenas em
+memória e devolve o resultado sem armazenar registros.
+
+Há também limites de uso e generalização. A ferramenta serve apenas como apoio
+à triagem e não substitui avaliação clínica: como os falsos negativos tiveram
+perfil semelhante ao de pacientes saudáveis e probabilidade baixa, um resultado
+negativo não deve descartar investigação em quem tem sintomas. Além disso, os
+dados vêm de quatro centros nos Estados Unidos e na Europa dos anos 1980
+\cite{detrano:89}, sem identificação do hospital de origem, pelo que o
+desempenho em populações atuais --- incluindo a brasileira --- ainda não foi
+validado.

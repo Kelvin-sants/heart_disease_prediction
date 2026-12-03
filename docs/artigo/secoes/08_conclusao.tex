@@ -1,8 +1,22 @@
-% =============================================================================
-% 8. Conclusão e trabalhos futuros (extensão sugerida pela disciplina: 0,5 página)
-% TODO (equipe): escrever esta seção e remover o \pendente{}.
-% =============================================================================
 \section{Conclusão e trabalhos futuros}
 \label{sec:conclusao}
 
-\pendente{Seção a ser escrita. Conteúdo previsto: resposta ao objetivo ("Este trabalho avaliou...") e próximos passos ("Como trabalhos futuros, pretende-se...").}
+Neste trabalho, comparamos três modelos de famílias distintas para dar suporte
+à identificação de doença cardíaca a partir de 11 atributos clínicos, usando
+validação cruzada aninhada 5$\times$5 e mantendo o conjunto de teste isolado até
+o fim.
+Os três classificadores ficaram próximos na validação (AUC média de 0,921 a
+0,932), e escolhemos a regressão logística pela simplicidade e leitura direta
+dos coeficientes. Com o limiar ajustado para triagem (0,417), o modelo final
+alcançou no teste revocação de 0,941, precisão de 0,857 e AUC-ROC de 0,933,
+reduzindo os falsos negativos de nove para seis. Tanto a regressão logística
+quanto o Random Forest apontaram inclinação ST e tipo de dor no peito como os
+principais sinais, enquanto os seis falsos negativos corresponderam a casos
+com perfil atípico. O \textit{pipeline} salvo foi integrado a uma aplicação web
+em FastAPI e React que mostra a classe, a probabilidade estimada e o limiar.
+
+Para trabalhos futuros, planejamos avaliar o desempenho separadamente por sexo
+e entre pacientes com e sem colesterol zerado, verificar a calibração das
+probabilidades exibidas ao usuário \cite{vancalster:19}, mostrar na interface
+os atributos que mais pesaram na predição individual e validar o modelo em
+bases clínicas mais recentes, incluindo dados de pacientes brasileiros.

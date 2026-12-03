@@ -10,7 +10,7 @@ npm run dev
 O endereço local será informado pelo Vite no terminal.
 Para usar o formulário em desenvolvimento, inicie também a API na porta 8000 a partir da raiz do projeto. O Vite encaminha `/api/*` para ela.
 
-O formulário envia os 11 campos de `PatientFeatures` para `POST /api/predict` e apresenta a classificação `HeartDisease` retornada. Enquanto a API não tiver um adapter de predição configurado, ela responde 503 e a tela informa que o modelo está indisponível.
+O formulário envia os 11 campos de `PatientFeatures` para `POST /api/predict` e mostra na tela a classificação (`HeartDisease`), a probabilidade estimada e o limiar de triagem retornado pela API.
 
 Para gerar a versão de produção:
 

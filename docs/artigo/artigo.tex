@@ -1,35 +1,21 @@
-% =============================================================================
-%  Artigo do Trabalho Final de Inteligência Artificial (DEIN0118 -- UFMA)
-%  Modelo: SBC Conferences (sbc-template.sty + sbc.bst, sem alterações)
-%
-%  Estrutura:
-%    artigo.tex            -> este arquivo (preâmbulo, título, resumos e ordem das seções)
-%    secoes/*.tex          -> uma seção por arquivo
-%    referencias.bib       -> bibliografia (todas as entradas conferidas no Crossref)
-%    figuras/              -> imagens usadas no texto
-%
-%  Compilação: ver README.md (pdflatex -> bibtex -> pdflatex -> pdflatex).
-% =============================================================================
 \documentclass[12pt]{article}
 
 \usepackage{sbc-template}
 \usepackage{graphicx,url}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}
+\usepackage[brazilian]{babel}
 \usepackage{amsmath}
 \usepackage{booktabs,array}
 \usepackage{xcolor}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
 
 \graphicspath{{figuras/}}
 \sloppy
 
-% Marca, em cinza, o que ainda falta escrever. Remover antes da entrega.
-\newcommand{\pendente}[1]{\textcolor{gray}{\textit{[#1]}}}
-
 % Citação narrativa no estilo SBC: \citeonline{chave} -> "Autor et al. [2019]".
-% O \cite{} normal continua gerando a forma entre colchetes: "[Autor et al. 2019]".
-% Usa o rótulo gerado pelo sbc.bst e separa o ano (última palavra do rótulo).
 \makeatletter
 \newcommand{\citeonline}[1]{%
   \nocite{#1}%
@@ -47,10 +33,8 @@
   {\sbc@lastword{#1#2 }#3\@nil}}
 \makeatother
 
-% -----------------------------------------------------------------------------
-% TODO (equipe): conferir o título final.
-\title{Predição de doença cardíaca com aprendizado de máquina:\\
-comparação de modelos e aplicação web de apoio à triagem}
+\title{Suporte à identificação de doença cardíaca com aprendizado de máquina:\\
+comparação de modelos e aplicação web para triagem}
 
 \author{João Vitor dos Santos Conceição\inst{1}, Camilly Moraes Campos\inst{1},\\
   Kelvin Vinícius Vieira Santos\inst{1}, Wesley dos Santos Gatinho\inst{1}}
@@ -61,14 +45,12 @@ comparação de modelos e aplicação web de apoio à triagem}
   \email{jvs.conceicao@discente.ufma.br, camilly.moraes@discente.ufma.br,}\\
   {\footnotesize\texttt{kelvin.vieira@discente.ufma.br, wesley.gatinho@discente.ufma.br}}
 }
-% -----------------------------------------------------------------------------
 
 \begin{document}
 
 \maketitle
 
 \input{secoes/00_resumo}
-
 \input{secoes/01_introducao}
 \input{secoes/02_fundamentacao}
 \input{secoes/03_trabalhos_relacionados}
