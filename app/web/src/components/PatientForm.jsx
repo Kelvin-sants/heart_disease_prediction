@@ -83,7 +83,7 @@ export default function PatientForm({ form, onChange, onSubmit, requestStatus })
       <div className="form-card-header">
         <div>
           <span className="card-kicker">FORMULÁRIO DO PACIENTE</span>
-          <h2 id="form-title">Dados para predição</h2>
+          <h2 id="form-title">Dados para análise</h2>
           <p>Preencha todos os campos para consultar o modelo.</p>
         </div>
         <span className="field-count">11 campos</span>
@@ -111,7 +111,7 @@ export default function PatientForm({ form, onChange, onSubmit, requestStatus })
         </FormSection>
 
         <div className="form-footer">
-          <p>Os dados preenchidos serão enviados à API para a predição.</p>
+          <p>Os dados preenchidos serão enviados à API para análise.</p>
           <button type="submit" disabled={requestStatus === 'loading'}>
             {requestStatus === 'loading' ? 'Analisando...' : 'Ver resultado'}
             <span aria-hidden="true">→</span>

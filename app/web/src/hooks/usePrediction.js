@@ -58,12 +58,12 @@ export default function usePrediction() {
       })
 
       if (response.status === 503) {
-        throw new Error('O modelo de predição ainda não está configurado na API. Tente novamente mais tarde.')
+        throw new Error('O modelo de análise ainda não está configurado na API. Tente novamente mais tarde.')
       }
       if (response.status === 422) {
         throw new Error('Algum dado não foi aceito pela API. Revise os campos e tente novamente.')
       }
-      if (!response.ok) throw new Error('Não foi possível obter a predição. Tente novamente.')
+      if (!response.ok) throw new Error('Não foi possível concluir a análise. Tente novamente.')
 
       const data = await response.json()
       if (

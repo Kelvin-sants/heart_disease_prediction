@@ -21,7 +21,7 @@ export function Hero() {
       <div className="hero-copy">
         <span className="eyebrow"><span className="eyebrow-line" /> ANÁLISE CARDÍACA</span>
         <h1 id="page-title">Entenda os dados.<br /><em>Cuide do coração.</em></h1>
-        <p>Preencha as informações do paciente para consultar a predição de doença cardíaca feita pelo modelo.</p>
+        <p>Preencha as informações do paciente para analisar se os dados indicam presença de doença cardíaca.</p>
         <div className="hero-meta">
           <span className="meta-icon">↗</span>
           <span>Uma análise baseada em <strong>11 indicadores clínicos</strong></span>
@@ -52,7 +52,7 @@ export function SideColumn() {
       </div>
       <div className="notice-card">
         <span aria-hidden="true">ⓘ</span>
-        <p>Este resultado é uma predição acadêmica e não substitui a avaliação de um profissional de saúde.</p>
+        <p>Esta análise acadêmica não confirma um diagnóstico e não substitui a avaliação de um profissional de saúde.</p>
       </div>
     </aside>
   )
@@ -80,7 +80,7 @@ export function PredictionFeedback({ requestStatus, result, error, feedbackRef }
             </span>
             <strong>{isPositive ? 'Presença de doença cardíaca indicada' : 'Ausência de doença cardíaca indicada'}</strong>
             <p>
-              Probabilidade estimada de doença cardíaca: <strong>{probPercent}%</strong> (limiar de triagem do modelo: {thresholdPercent}%).
+              Probabilidade estimada de presença de doença cardíaca: <strong>{probPercent}%</strong> (limiar de triagem do modelo: {thresholdPercent}%).
               Este resultado serve apenas como apoio inicial e não substitui avaliação médica.
             </p>
           </div>
@@ -92,6 +92,6 @@ export function PredictionFeedback({ requestStatus, result, error, feedbackRef }
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">Projeto acadêmico de inteligência artificial <span>·</span> Predição de doença cardíaca</footer>
+    <footer className="site-footer">Projeto acadêmico de inteligência artificial <span>·</span> Análise de doença cardíaca</footer>
   )
 }
