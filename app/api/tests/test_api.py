@@ -1,4 +1,5 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -70,6 +71,22 @@ class ApiTest(unittest.TestCase):
         response = TestClient(create_app()).get("/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_frontend_api_paths_reach_health_and_prediction(self):
+        client = TestClient(create_app(FakePredictionPort(result=1)))
+
+        self.assertEqual(client.get("/api/health").json(), {"status": "ok"})
+        self.assertEqual(client.post("/api/predict", json=PATIENT).status_code, 200)
+
+    def test_serves_built_frontend_at_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "index.html").write_text("<h1>Interface</h1>", encoding="utf-8")
+            client = TestClient(create_app(static_dir=Path(directory)))
+
+            response = client.get("/")
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("<h1>Interface</h1>", response.text)
+            self.assertEqual(client.get("/api/health").json(), {"status": "ok"})
 
     def test_predict_delegates_patient_to_injected_port(self):
         port = FakePredictionPort(result=1, probability=0.82, threshold=0.4172)

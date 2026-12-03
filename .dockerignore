@@ -3,7 +3,8 @@
 notebooks/
 docs/
 src/
-app/web/
+app/web/node_modules/
+app/web/dist/
 app/api/tests/
 **/__pycache__/
 **/*.py[cod]
