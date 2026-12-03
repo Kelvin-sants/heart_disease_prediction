@@ -1,10 +1,4 @@
-"""Pré-processamento compartilhado por todos os modelos (ColumnTransformer).
-
-O pré-processador vai sempre DENTRO de um Pipeline junto com o modelo.
-Assim, medianas, médias, desvios e categorias são calculados apenas com os
-dados de treino de cada ajuste (ou de cada fold da validação cruzada), e
-nunca com dados de validação ou teste: isso evita vazamento de dados.
-"""
+"""Pré-processamento compartilhado (ColumnTransformer)."""
 
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -15,37 +9,19 @@ from src.config import COLUNAS_CATEGORICAS, COLUNAS_NUMERICAS, COLUNAS_ZERO_FALT
 
 
 def construir_preprocessador(indicador_colesterol=False):
-    """Cria o ColumnTransformer (ainda não ajustado).
-
-    Grupos de colunas:
-
-    - ``zero``: Cholesterol, RestingBP -> 0 vira mediana do treino -> padronização.
-    - ``num``: Age, FastingBS, MaxHR, Oldpeak -> faltante vira mediana -> padronização.
-    - ``cat``: Sex, ChestPainType, RestingECG, ExerciseAngina, ST_Slope -> one-hot.
-
-    Resultado: 20 colunas (2 + 4 + 14 categorias do one-hot).
-
-    Parâmetros
-    ----------
-    indicador_colesterol : bool
-        False (padrão): zero -> mediana, sem coluna indicadora.
-        True: além da mediana, adiciona uma coluna 0/1 marcando valor ausente.
-    """
+    """Monta o ColumnTransformer para usar dentro do Pipeline de cada modelo."""
     prep_zero = Pipeline([
-        # missing_values=0: o zero é tratado como dado faltante
         ("imp", SimpleImputer(missing_values=0, strategy="median",
                               add_indicator=indicador_colesterol)),
         ("scaler", StandardScaler()),
     ])
 
     prep_num = Pipeline([
-        # hoje não há NaN; o imputador protege contra entradas incompletas
         ("imp", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
     ])
 
     prep_cat = Pipeline([
-        # handle_unknown="ignore": categoria nova não quebra a previsão
         ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ])
 

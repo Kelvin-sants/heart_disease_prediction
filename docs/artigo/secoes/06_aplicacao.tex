@@ -1,22 +1,16 @@
-% =============================================================================
-% 6. A aplicação (extensão sugerida pela disciplina: 1 página)
-%    Fonte: app/ na main (commit c1eb2e7), docker-compose.yml e README.md.
-%    Figura 7: captura da aplicação da main rodando localmente (API em
-%    Python 3.14 + scikit-learn 1.9.1; interface com Vite), paciente do
-%    README (58 anos, colesterol 0). Probabilidade 98,5%, igual ao notebook 01.
-% =============================================================================
 \section{A aplicação}
 \label{sec:aplicacao}
 
-Esta seção descreve a aplicação web que disponibiliza o modelo final. A
-Figura~\ref{fig:arquitetura} apresenta a sua arquitetura, composta por dois
-serviços executados pelo Docker Compose. A interface, desenvolvida em React
-com Vite e servida pelo nginx, encaminha as requisições com prefixo
-\texttt{/api} para a API, desenvolvida em FastAPI. A API é organizada em
-camadas: as rotas HTTP validam a requisição, o serviço confere a resposta e um
-adaptador carrega o arquivo do \textit{pipeline} salvo na etapa 5 e o executa.
-Desta forma, a aplicação aplica exatamente o mesmo pré-processamento e o mesmo
-limiar do treino, sem reimplementá-los.
+Para que um usuário final consiga consultar o modelo sem rodar código,
+integramos o \textit{pipeline} salvo a uma aplicação web. A arquitetura,
+mostrada na Figura~\ref{fig:arquitetura}, usa dois serviços coordenados pelo
+Docker Compose: uma interface em React com Vite servida pelo nginx e uma API
+em FastAPI. O nginx redireciona chamadas com prefixo \texttt{/api} para a API,
+que separa as responsabilidades em rotas HTTP (validação da entrada), camada de
+serviço (checagem da resposta) e um adaptador que carrega diretamente o arquivo
+\texttt{heart\_pipeline.joblib}. Com isso, a aplicação executa exatamente o
+mesmo pré-processamento e o mesmo limiar do treinamento, sem reimplementar
+nenhuma regra manualmente.
 
 \begin{figure}[!htb]
 \centering
@@ -42,37 +36,37 @@ limiar do treino, sem reimplementá-los.
 \node[draw, dotted, rounded corners=3pt, inner sep=9pt, fit=(w)(r)(s)(a)(m),
   label={[font=\scriptsize]below left:Docker Compose}] {};
 \end{tikzpicture}
-\caption{Arquitetura da aplicação. A interface envia os 11 atributos à API,
-que executa o \textit{pipeline} salvo e devolve a classe, a probabilidade e o
+\caption{Arquitetura da aplicação. A interface envia os 11 atributos para a
+API, que roda o \textit{pipeline} salvo e devolve a classe, a probabilidade e o
 limiar.}
 \label{fig:arquitetura}
 \end{figure}
 
-O usuário preenche os 11 atributos em um formulário dividido em três grupos
-(informações básicas, medidas clínicas e sintomas e esforço), com listas de
-opções para os atributos categóricos. A validação ocorre em duas camadas: a
-interface exige o preenchimento de todos os campos e valores numéricos, e a
-API recusa tipos inválidos, categorias inexistentes, idade e frequência
-máxima não positivas, pressão e colesterol negativos e campos não previstos,
-caso em que a interface exibe uma mensagem pedindo a revisão dos dados. Os
-zeros de colesterol e de pressão são aceitos e tratados pelo próprio
-\textit{pipeline}. A resposta contém a classe prevista, a probabilidade
-estimada de doença e o limiar aplicado, de 0,417, e a interface apresenta a
-probabilidade em percentual, ao lado do aviso de que o resultado é apoio à
-triagem e não substitui a avaliação médica. A interface também indica se a
-API está disponível. A Figura~\ref{fig:tela} apresenta a aplicação em uso.
+Na tela principal, os 11 atributos ficam organizados em três blocos
+(informações básicas, medidas clínicas e sintomas e esforço), com seletores
+para os campos categóricos. As entradas passam por duas checagens: o formulário
+impede envio de campos vazios ou não numéricos, e a API valida tipos, opções
+permitidas, idade e frequência máxima positivas, pressão e colesterol não
+negativos e bloqueia campos desconhecidos, devolvendo mensagem clara caso algo
+esteja fora do esperado. Zeros em colesterol e pressão arterial são aceitos e
+substituídos pela mediana dentro do próprio \textit{pipeline}. Como resposta, a
+interface mostra a classe prevista, a probabilidade estimada em porcentagem, o
+limiar de triagem (41,7\%) e o aviso de que a ferramenta serve apenas como
+apoio inicial e não substitui avaliação médica. Um indicador no topo também
+informa se a API está conectada. A Figura~\ref{fig:tela} traz um exemplo da
+aplicação em funcionamento.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.75\textwidth]{aplicacao_tela}
-\caption{Interface da aplicação após a predição de um paciente de 58 anos com
-dor assintomática, angina no exercício e inclinação ST plana: classe
-positiva, com probabilidade estimada de 98,5\% e limiar de 41,7\%.}
+\includegraphics[width=0.62\textwidth]{aplicacao_tela}
+\caption{Tela da aplicação após consultar um paciente de 58 anos com dor
+assintomática, angina no exercício e inclinação ST plana: classe positiva,
+probabilidade de 98,5\% e limiar de triagem de 41,7\%.}
 \label{fig:tela}
 \end{figure}
 
-A API possui sete testes automatizados, que verificam a rota de saúde, a
-predição com o modelo real, a correspondência entre os campos da API e os do
-modelo e a recusa de entradas inválidas, e a interface possui testes da
-conversão dos dados do formulário. As instruções de instalação e execução,
-com e sem Docker, estão no README do repositório.
+O projeto inclui sete testes automatizados na API (cobrindo a rota de saúde, a
+predição com o modelo real, a compatibilidade das 11 colunas com o
+\texttt{.joblib} e a rejeição de entradas inválidas) e testes unitários na
+conversão do formulário no front-end. As instruções completas para subir o
+sistema com Docker Compose ou localmente estão no README do repositório.

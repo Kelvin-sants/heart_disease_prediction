@@ -1,46 +1,44 @@
-% =============================================================================
-% 1. Introdução (extensão sugerida pela disciplina: 1 página)
-%    Contexto, problema, motivação, objetivo e contribuições.
-% =============================================================================
 \section{Introdução}
 \label{sec:introducao}
 
-As doenças cardiovasculares constituem a principal causa de morte no mundo,
-com cerca de 19,8 milhões de óbitos em 2022, aproximadamente 32\% do total
-\cite{who:25}, e respondem por quase um terço das mortes no Brasil
-\cite{oliveira:24}. Como a confirmação da doença coronariana exige, em geral,
-exames de maior custo ou invasivos, modelos que estimam a probabilidade de
-doença a partir de dados clínicos de rotina são investigados desde o trabalho
-de \citeonline{detrano:89}. Nesse contexto, o aprendizado de máquina (AM) tem
-sido amplamente aplicado à predição de doenças cardiovasculares
-\cite{krittanawong:20}.
+As doenças cardiovasculares são a principal causa de morte no mundo, somando
+cerca de 19,8 milhões de óbitos em 2022, ou aproximadamente 32\% de todas as
+mortes registradas \cite{who:25}. No Brasil, o cenário é semelhante: quase um
+terço dos óbitos decorre de problemas cardiovasculares \cite{oliveira:24}. Como
+confirmar uma doença coronariana costuma exigir exames caros ou invasivos, há
+décadas se investigam modelos capazes de estimar a probabilidade de presença da
+doença usando apenas dados clínicos básicos, linha iniciada por
+\citeonline{detrano:89}. Mais
+recentemente, técnicas de aprendizado de máquina (AM) passaram a ser muito
+usadas nessa área \cite{krittanawong:20}.
 
-Os ganhos do AM, contudo, nem sempre se confirmam. Uma revisão sistemática não
-encontrou vantagem do AM sobre a regressão logística nas comparações com baixo
-risco de viés \cite{christodoulou:19}. Em bases públicas tabulares de doença
-cardíaca, por sua vez, são relatadas acurácias entre 87\% e 100\%
-\cite{amin:19,ghosh:21,ali:21}, em geral como um único número, obtido sob
-protocolos distintos e sem discussão dos valores ausentes registrados como
-zero.
+Na prática, os ganhos de modelos mais complexos nem sempre se confirmam. Uma
+revisão sistemática mostrou que, em estudos clínicos com baixo risco de viés,
+algoritmos de AM não superaram a regressão logística \cite{christodoulou:19}.
+Em bases públicas tabulares de doença cardíaca, vários trabalhos reportam
+acurácias entre 87\% e 100\% \cite{amin:19,ghosh:21,ali:21}, mas quase sempre
+como um único valor, obtido com protocolos diferentes e sem discutir problemas
+da base, como registros com colesterol igual a zero.
 
-Assim, este trabalho tem como objetivo avaliar classificadores de AM que
-estimam a probabilidade de doença cardíaca a partir de 11 atributos clínicos de
-rotina e integrar o modelo selecionado a uma aplicação web de apoio à triagem.
-Utiliza-se o \textit{Heart Failure Prediction Dataset} \cite{fedesoriano:21},
-com 918 pacientes; apesar do nome, o seu atributo-alvo indica doença cardíaca,
-e não insuficiência cardíaca. As contribuições são: (a) a comparação de três
-abordagens de famílias distintas sob validação cruzada aninhada, sem vazamento
-de dados; (b) a escolha de um limiar de decisão que prioriza a sensibilidade,
-feita sem uso do conjunto de teste; (c) a análise dos coeficientes do modelo e
-dos falsos negativos; e (d) uma aplicação web que carrega o \textit{pipeline}
-salvo e informa a classe e a probabilidade estimada. O código está disponível
-em repositório
+O objetivo deste trabalho é comparar classificadores de AM para dar suporte à
+identificação de doença cardíaca a partir de 11 atributos clínicos de rotina e
+disponibilizar o modelo escolhido em uma aplicação web de triagem. Usamos o
+\textit{Heart Failure Prediction Dataset} \cite{fedesoriano:21}, com 918
+pacientes; apesar do nome da base, a variável-alvo indica presença atual de
+doença cardíaca (e não insuficiência cardíaca nem o risco futuro de desenvolvê-la).
+
+Para atingir esse objetivo, o projeto reúne quatro entregas principais: a
+comparação de três modelos de famílias distintas sob validação cruzada aninhada
+e sem vazamento de dados; o ajuste do limiar de decisão voltado à sensibilidade
+sem encostar no conjunto de teste; a análise dos coeficientes do modelo final e
+dos seus erros; e uma aplicação web que carrega o \textit{pipeline} salvo e
+exibe a classe prevista junto com a probabilidade estimada. Todo o código está
+disponível em repositório
 público\footnote{\url{https://github.com/Kelvin-sants/heart_disease_prediction}}.
 
-O restante do artigo está organizado da seguinte forma. As
-Seções~\ref{sec:fundamentacao} e~\ref{sec:relacionados} apresentam a
-fundamentação teórica e os trabalhos relacionados; a
-Seção~\ref{sec:metodologia}, a metodologia; as Seções~\ref{sec:resultados}
-e~\ref{sec:aplicacao}, os resultados e a aplicação; e as
-Seções~\ref{sec:etica} e~\ref{sec:conclusao}, as considerações éticas e a
-conclusão.
+O texto segue com a fundamentação teórica (Seção~\ref{sec:fundamentacao}), os
+trabalhos relacionados (Seção~\ref{sec:relacionados}), a metodologia
+(Seção~\ref{sec:metodologia}), os resultados e análise de erros
+(Seção~\ref{sec:resultados}), a aplicação web (Seção~\ref{sec:aplicacao}), as
+considerações éticas (Seção~\ref{sec:etica}) e a conclusão
+(Seção~\ref{sec:conclusao}).

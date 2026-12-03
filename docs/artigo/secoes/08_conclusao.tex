@@ -1,26 +1,22 @@
-% =============================================================================
-% 8. Conclusão e trabalhos futuros (extensão sugerida pela disciplina: 0,5 página)
-% =============================================================================
 \section{Conclusão e trabalhos futuros}
 \label{sec:conclusao}
 
-Este trabalho avaliou três abordagens de aprendizado de máquina para estimar
-a probabilidade de doença cardíaca a partir de 11 atributos clínicos de
-rotina, com validação cruzada aninhada e um conjunto de teste que não
-participou de nenhuma escolha. Os modelos ficaram próximos entre si, com AUC
-média de 0,921 a 0,932, e a regressão logística foi escolhida pela
-simplicidade e pela interpretabilidade dos coeficientes. Com o limiar
-ajustado para priorizar a sensibilidade, o modelo final obteve, no teste,
-revocação de 0,941, precisão de 0,857 e AUC de 0,933. A interpretação mostrou
-que a decisão se apoia sobretudo na inclinação do segmento ST e no tipo de
-dor torácica, atributos também destacados pelo Random Forest, e que os
-falsos negativos correspondem a doentes com perfil de paciente saudável. O
-modelo foi integrado a uma aplicação web que carrega o \textit{pipeline}
-salvo e informa a classe, a probabilidade estimada e o limiar aplicado.
+Neste trabalho, comparamos três modelos de famílias distintas para dar suporte
+à identificação de doença cardíaca a partir de 11 atributos clínicos, usando
+validação cruzada aninhada 5$\times$5 e mantendo o conjunto de teste isolado até
+o fim.
+Os três classificadores ficaram próximos na validação (AUC média de 0,921 a
+0,932), e escolhemos a regressão logística pela simplicidade e leitura direta
+dos coeficientes. Com o limiar ajustado para triagem (0,417), o modelo final
+alcançou no teste revocação de 0,941, precisão de 0,857 e AUC-ROC de 0,933,
+reduzindo os falsos negativos de nove para seis. Tanto a regressão logística
+quanto o Random Forest apontaram inclinação ST e tipo de dor no peito como os
+principais sinais, enquanto os seis falsos negativos corresponderam a casos
+com perfil atípico. O \textit{pipeline} salvo foi integrado a uma aplicação web
+em FastAPI e React que mostra a classe, a probabilidade estimada e o limiar.
 
-Como trabalhos futuros, pretende-se avaliar o desempenho separadamente por
-sexo e por grupo de colesterol registrado; avaliar e, se necessário,
-recalibrar as probabilidades exibidas ao usuário \cite{vancalster:19};
-apresentar na aplicação os atributos que mais influenciaram cada predição e
-restringir as entradas às faixas observadas no treino; e validar o modelo em
-outras populações, inclusive a brasileira.
+Para trabalhos futuros, planejamos avaliar o desempenho separadamente por sexo
+e entre pacientes com e sem colesterol zerado, verificar a calibração das
+probabilidades exibidas ao usuário \cite{vancalster:19}, mostrar na interface
+os atributos que mais pesaram na predição individual e validar o modelo em
+bases clínicas mais recentes, incluindo dados de pacientes brasileiros.
